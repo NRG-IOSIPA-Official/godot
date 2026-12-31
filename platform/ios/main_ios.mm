@@ -78,3 +78,39 @@ void apple_embedded_finish() {
 	godot_cleanup_profiler();
 	delete os;
 }
+
+// NRG Engine: tear the current Godot instance down and set it up again
+// in the same process with new arguments (Project Manager <-> Editor,
+// Play, restart). Returns false if setup fails; the caller then keeps
+// the app alive on a dead view rather than crashing, and the user can
+// force-quit. The OS object and the UIKit view/layer persist.
+bool apple_embedded_relaunch(const List<String> &p_args) {
+	// Capture before cleanup() clears it.
+	String exec_path = OS::get_singleton()->get_executable_path();
+	Main::cleanup();
+
+	// Build a C argv: argv[0] is the executable path placeholder.
+	if (exec_path.is_empty()) {
+		exec_path = "NRG Engine";
+	}
+	Vector<CharString> storage;
+	storage.push_back(exec_path.utf8());
+	for (const String &arg : p_args) {
+		storage.push_back(arg.utf8());
+	}
+	Vector<char *> argv;
+	for (int i = 0; i < storage.size(); i++) {
+		argv.push_back((char *)storage[i].get_data());
+	}
+	argv.push_back(nullptr);
+
+	Error err = Main::setup(argv[0], storage.size() - 1, argv.ptrw() + 1, false);
+	if (err != OK) {
+		ERR_PRINT("NRG Engine: relaunch setup failed.");
+		return false;
+	}
+	os->initialize_modules();
+	Main::setup2();
+	os->start();
+	return true;
+}

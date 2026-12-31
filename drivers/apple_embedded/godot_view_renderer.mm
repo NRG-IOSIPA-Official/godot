@@ -30,6 +30,8 @@
 
 #import "godot_view_renderer.h"
 
+extern bool apple_embedded_relaunch(const List<String> &p_args);
+
 #include "core/config/project_settings.h"
 #include "core/os/keyboard.h"
 #include "core/os/os.h"
@@ -49,6 +51,7 @@
 @property(assign, nonatomic) BOOL hasFinishedProjectDataSetup;
 @property(assign, nonatomic) BOOL hasStartedMain;
 @property(assign, nonatomic) BOOL hasFinishedSetup;
+@property(strong, nonatomic) UIButton *nrgStopButton;
 
 @end
 
@@ -108,12 +111,51 @@
 	}
 }
 
+- (void)nrgStopPressed {
+	OS_AppleEmbedded::get_singleton()->nrg_request_quit_current();
+}
+
 - (void)renderOnView:(UIView *)view {
-	if (!OS_AppleEmbedded::get_singleton()) {
+	OS_AppleEmbedded *os = OS_AppleEmbedded::get_singleton();
+	if (!os) {
 		return;
 	}
 
-	OS_AppleEmbedded::get_singleton()->iterate();
+	bool exit_requested = os->iterate();
+
+	// NRG Engine: Stop overlay while a Play session runs in-process.
+	BOOL show_stop = os->nrg_has_return_to_editor() ? YES : NO;
+	if (show_stop && !self.nrgStopButton) {
+		UIButton *button = [UIButton buttonWithType:UIButtonTypeSystem];
+		[button setTitle:@"\u25a0 Stop" forState:UIControlStateNormal];
+		[button setTitleColor:[UIColor whiteColor] forState:UIControlStateNormal];
+		button.backgroundColor = [[UIColor blackColor] colorWithAlphaComponent:0.55];
+		button.layer.cornerRadius = 10;
+		button.titleLabel.font = [UIFont boldSystemFontOfSize:15];
+		[button addTarget:self action:@selector(nrgStopPressed) forControlEvents:UIControlEventTouchUpInside];
+		self.nrgStopButton = button;
+		[view addSubview:button];
+	}
+	if (self.nrgStopButton) {
+		self.nrgStopButton.hidden = !show_stop;
+		if (show_stop) {
+			CGFloat w = 92;
+			CGFloat h = 40;
+			self.nrgStopButton.frame = CGRectMake(view.bounds.size.width - w - 14, 14, w, h);
+			[view bringSubviewToFront:self.nrgStopButton];
+		}
+	}
+
+	if (exit_requested) {
+		// NRG Engine single-process relaunch: pending create_instance
+		// arguments win; otherwise, if a Play session just ended,
+		// return to the editor. A plain quit with neither stays quit
+		// (the view stops iterating on a torn-down instance).
+		List<String> args;
+		if (os->nrg_take_pending_relaunch(args) || os->nrg_take_return_args(args)) {
+			apple_embedded_relaunch(args);
+		}
+	}
 }
 
 @end

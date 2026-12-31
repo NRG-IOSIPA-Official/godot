@@ -301,6 +301,19 @@ void DisplayServerAppleEmbedded::perform_event(const Ref<InputEvent> &p_event) {
 	input_singleton->parse_input_event(p_event);
 }
 
+void DisplayServerAppleEmbedded::mouse_right_click(int p_x, int p_y) {
+	// NRG Engine: editor context menus need a right mouse button.
+	for (int i = 0; i < 2; i++) {
+		Ref<InputEventMouseButton> ev;
+		ev.instantiate();
+		ev->set_button_index(MouseButton::RIGHT);
+		ev->set_pressed(i == 0);
+		ev->set_position(Vector2(p_x, p_y));
+		ev->set_global_position(Vector2(p_x, p_y));
+		perform_event(ev);
+	}
+}
+
 void DisplayServerAppleEmbedded::touches_canceled(int p_idx) {
 	touch_press(p_idx, -1, -1, false, false);
 }

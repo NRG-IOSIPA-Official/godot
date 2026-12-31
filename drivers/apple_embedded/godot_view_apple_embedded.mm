@@ -135,6 +135,18 @@ static const float earth_gravity = 9.80665;
 
 	self.multipleTouchEnabled = YES;
 
+	// NRG Engine: right-click gestures for the editor GUI. They run
+	// alongside normal touches (cancelsTouchesInView = NO).
+	UILongPressGestureRecognizer *nrg_long_press = [[UILongPressGestureRecognizer alloc] initWithTarget:self action:@selector(nrgRightClickGesture:)];
+	nrg_long_press.minimumPressDuration = 0.55;
+	nrg_long_press.allowableMovement = 14;
+	nrg_long_press.cancelsTouchesInView = NO;
+	[self addGestureRecognizer:nrg_long_press];
+	UITapGestureRecognizer *nrg_two_finger = [[UITapGestureRecognizer alloc] initWithTarget:self action:@selector(nrgRightClickGesture:)];
+	nrg_two_finger.numberOfTouchesRequired = 2;
+	nrg_two_finger.cancelsTouchesInView = NO;
+	[self addGestureRecognizer:nrg_two_finger];
+
 	// Configure and start accelerometer
 	if (!self.motionManager) {
 		self.motionManager = [[CMMotionManager alloc] init];
@@ -145,6 +157,17 @@ static const float earth_gravity = 9.80665;
 			self.motionManager = nil;
 		}
 	}
+}
+
+- (void)nrgRightClickGesture:(UIGestureRecognizer *)gesture {
+	if ([gesture isKindOfClass:[UILongPressGestureRecognizer class]] && gesture.state != UIGestureRecognizerStateBegan) {
+		return;
+	}
+	if (!DisplayServerAppleEmbedded::get_singleton()) {
+		return;
+	}
+	CGPoint point = [gesture locationInView:self];
+	DisplayServerAppleEmbedded::get_singleton()->mouse_right_click(point.x * self.contentScaleFactor, point.y * self.contentScaleFactor);
 }
 
 - (void)system_theme_changed {
