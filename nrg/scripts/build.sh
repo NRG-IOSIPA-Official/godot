@@ -12,7 +12,7 @@ python3 -m pip install --break-system-packages "scons>=4.8"
 
 scons platform=ios target=editor arch=arm64 optimize=size \
   debug_symbols=no lto=none vulkan=no metal=yes opengl3=yes \
-  accesskit=no module_text_server_fb_enabled=yes \
+  accesskit=no module_text_server_fb_enabled=no \
   cache_path=.scons_cache -j"$(sysctl -n hw.ncpu)" 2>&1 | tee build.log
 
 ls -lh bin/
