@@ -21,7 +21,7 @@ mkdir -p "$APP_DIR/Frameworks"
 FRAMEWORKS=(
   Foundation UIKit QuartzCore CoreGraphics CoreText
   Metal OpenGLES
-  AVFoundation AVFAudio AudioToolbox AudioUnit CoreAudio
+  AVFoundation AVFAudio AudioToolbox CoreAudio
   CoreMotion CoreHaptics GameController
   Security SystemConfiguration
 )
