@@ -63,19 +63,26 @@ int apple_embedded_main(int argc, char **argv) {
 	setenv("MVK_CONFIG_FULL_IMAGE_VIEW_SWIZZLE", "1", 1);
 #endif
 
+	fprintf(stderr, "NRG: before change_to_launch_dir\n");
 	change_to_launch_dir(argv);
+	fprintf(stderr, "NRG: after change_to_launch_dir\n");
 
 	os = new OS_IOS();
+	fprintf(stderr, "NRG: OS_IOS created\n");
 
 	// We must override main when testing is enabled
 	TEST_MAIN_OVERRIDE
 
 	char *fargv[64];
 	argc = process_args(argc, argv, fargv);
+	fprintf(stderr, "NRG: process_args argc=%d\n", argc);
+	for (int i = 0; i < argc; i++) { fprintf(stderr, "NRG: arg[%d]=%s\n", i, fargv[i]); }
 
 	godot_init_profiler();
 
+	fprintf(stderr, "NRG: before Main::setup\n");
 	Error err = Main::setup(fargv[0], argc - 1, &fargv[1], false);
+	fprintf(stderr, "NRG: Main::setup err=%d\n", (int)err);
 
 	if (err != OK) {
 		if (err == ERR_HELP) { // Returned by --help and --version, so success.
@@ -85,6 +92,7 @@ int apple_embedded_main(int argc, char **argv) {
 	}
 
 	os->initialize_modules();
+	fprintf(stderr, "NRG: modules initialized\n");
 
 	return os->get_exit_code();
 }
