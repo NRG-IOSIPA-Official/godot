@@ -253,7 +253,7 @@ Error OS_AppleEmbedded::create_instance(const List<String> &p_arguments, Process
 	List<String> args;
 	bool is_play_launch = false;
 	String project_path;
-	for (List<String>::Element *E = p_arguments.front(); E; E = E->next()) {
+	for (const List<String>::Element *E = p_arguments.front(); E; E = E->next()) {
 		const String &arg = E->get();
 		if (arg == "--editor-pid") {
 			is_play_launch = true;
@@ -262,7 +262,7 @@ Error OS_AppleEmbedded::create_instance(const List<String> &p_arguments, Process
 			project_path = E->next()->get();
 		}
 	}
-	for (List<String>::Element *E = p_arguments.front(); E; E = E->next()) {
+	for (const List<String>::Element *E = p_arguments.front(); E; E = E->next()) {
 		const String &arg = E->get();
 		// The editor that would serve the debugger is torn down for
 		// Play, so strip debugger/breakpoint arguments for the game.

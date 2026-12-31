@@ -30,6 +30,9 @@
 
 #import "godot_view_renderer.h"
 
+#include "core/string/ustring.h"
+#include "core/templates/list.h"
+
 extern bool apple_embedded_relaunch(const List<String> &p_args);
 
 #include "core/config/project_settings.h"
