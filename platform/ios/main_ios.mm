@@ -38,10 +38,26 @@
 #import <UIKit/UIKit.h>
 
 #include <cstdio>
+#include <unistd.h>
 
 static OS_IOS *os = nullptr;
 
 int apple_embedded_main(int argc, char **argv) {
+	// NRG Engine: capture stdout/stderr to Documents/nrg-engine.log so
+	// launch failures can be diagnosed from the Files app.
+	{
+		NSArray *paths = NSSearchPathForDirectoriesInDomains(NSDocumentDirectory, NSUserDomainMask, YES);
+		NSString *log_path = [paths.firstObject stringByAppendingPathComponent:@"nrg-engine.log"];
+		FILE *log_file = fopen([log_path UTF8String], "a");
+		if (log_file) {
+			dup2(fileno(log_file), STDOUT_FILENO);
+			dup2(fileno(log_file), STDERR_FILENO);
+			setvbuf(stdout, nullptr, _IOLBF, 0);
+			setvbuf(stderr, nullptr, _IOLBF, 0);
+			fprintf(stderr, "NRG Engine: apple_embedded_main start\n");
+			fflush(stderr);
+		}
+	}
 #if defined(VULKAN_ENABLED)
 	//MoltenVK - enable full component swizzling support
 	setenv("MVK_CONFIG_FULL_IMAGE_VIEW_SWIZZLE", "1", 1);
