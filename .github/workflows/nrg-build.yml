@@ -1,0 +1,42 @@
+name: Build NRG Engine IPA
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [nrg-engine-ios]
+
+jobs:
+  build:
+    runs-on: macos-26
+    timeout-minutes: 180
+    steps:
+      - name: Checkout NRG Engine
+        uses: actions/checkout@v4
+
+      - name: Restore SCons cache
+        uses: actions/cache@v4
+        with:
+          path: .scons_cache
+          key: scons-ios-editor-${{ hashFiles('nrg/scripts/build.sh') }}-${{ github.sha }}
+          restore-keys: |
+            scons-ios-editor-
+
+      - name: Build NRG Engine IPA
+        run: bash nrg/scripts/build.sh
+
+      - name: Upload IPA
+        uses: actions/upload-artifact@v4
+        with:
+          name: NRG-Engine-unsigned-IPA
+          path: dist/NRG-Engine-unsigned.ipa
+          if-no-files-found: error
+
+      - name: Upload build log on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: build-log
+          path: |
+            build.log
+            package.log
+          if-no-files-found: ignore
