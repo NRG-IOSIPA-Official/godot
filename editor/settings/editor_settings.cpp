@@ -1463,6 +1463,7 @@ fail:
 	// NRG Engine iCodeX-style editor theme (Stage 2, part 1).
 	singleton->set_setting("interface/theme/base_color", Color(0.04, 0.05, 0.10));
 	singleton->set_setting("interface/theme/accent_color", Color(0.25, 0.55, 1.0));
+	singleton->set_setting("interface/editor/appearance/display_scale", 2); // 100%, stable window size
 #endif
 	singleton->init_shortcuts();
 	singleton->setup_language(true);
