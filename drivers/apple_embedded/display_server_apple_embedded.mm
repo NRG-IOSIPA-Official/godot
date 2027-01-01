@@ -733,6 +733,19 @@ _FORCE_INLINE_ int _convert_utf32_offset_to_utf16(const String &p_existing_text,
 }
 
 void DisplayServerAppleEmbedded::virtual_keyboard_show(const String &p_existing_text, const Rect2 &p_screen_rect, DisplayServerEnums::VirtualKeyboardType p_type, int p_max_length, int p_cursor_start, int p_cursor_end) {
+	// NRG Engine: don't pop the keyboard on launch (Project Manager
+	// auto-focuses its search box). Only show after the first seconds,
+	// when a show request comes from an actual user tap.
+	{
+		static NSTimeInterval nrg_first_show = 0;
+		NSTimeInterval now = [NSDate timeIntervalSinceReferenceDate];
+		if (nrg_first_show == 0) {
+			nrg_first_show = now;
+		}
+		if (now - nrg_first_show < 3.0) {
+			return;
+		}
+	}
 	NSString *existingString = [[NSString alloc] initWithUTF8String:p_existing_text.utf8().get_data()];
 
 	GDTAppDelegateService.viewController.keyboardView.keyboardType = UIKeyboardTypeDefault;
