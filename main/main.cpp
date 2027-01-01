@@ -942,6 +942,7 @@ void Main::test_cleanup() {
 
 	if (packed_data) {
 		memdelete(packed_data);
+		packed_data = nullptr;
 	}
 	if (translation_server) {
 		memdelete(translation_server);
@@ -2977,6 +2978,7 @@ error:
 	}
 	if (packed_data) {
 		memdelete(packed_data);
+		packed_data = nullptr;
 	}
 
 	unregister_core_driver_types();
@@ -5343,6 +5345,7 @@ void Main::cleanup(bool p_force) {
 
 	if (packed_data) {
 		memdelete(packed_data);
+		packed_data = nullptr;
 	}
 	if (performance) {
 		memdelete(performance);

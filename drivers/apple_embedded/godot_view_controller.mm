@@ -207,6 +207,17 @@
 #endif
 }
 
+- (void)viewDidLayoutSubviews {
+	[super viewDidLayoutSubviews];
+	// NRG Engine: view must fill the screen (was stuck at 480x320).
+	CGRect screen = [UIScreen mainScreen].bounds;
+	CGFloat w = MAX(screen.size.width, screen.size.height);
+	CGFloat h = MIN(screen.size.width, screen.size.height);
+	if (!CGSizeEqualToSize(self.view.bounds.size, CGSizeMake(w, h))) {
+		self.view.frame = CGRectMake(0, 0, w, h);
+	}
+}
+
 - (void)viewDidDisappear:(BOOL)animated {
 	[self.godotView stopRendering];
 	[super viewDidDisappear:animated];
