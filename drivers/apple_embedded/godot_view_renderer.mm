@@ -140,7 +140,7 @@ extern bool apple_embedded_relaunch(const List<String> &p_args);
 		// Resize whenever the Godot window size drifts from the
 		// view bounds (startup, rotation, PM <-> Editor relaunch).
 		static int nrg_frame = 0;
-		if (++nrg_frame % 30 == 0) {
+		if (++nrg_frame % 30 == 0 && DisplayServerAppleEmbedded::get_singleton()) {
 			DisplayServerAppleEmbedded::get_singleton()->resize_window(view.bounds.size);
 		}
 	}
