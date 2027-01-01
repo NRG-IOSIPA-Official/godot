@@ -28,6 +28,7 @@
 /* SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.                 */
 /**************************************************************************/
 
+import SwiftUI
 import UIKit
 
 
@@ -187,27 +188,19 @@ final class NRGHomeViewController: UITableViewController {
 	}
 }
 
-// NRG: UIKit entry, fullscreen window (no SwiftUI window sizing).
-final class NRGAppDelegate: NSObject, UIApplicationDelegate {
-	var window: UIWindow?
-	func application(_ application: UIApplication,
-		didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?) -> Bool {
-		let window = UIWindow(frame: UIScreen.main.bounds)
-		window.rootViewController = UINavigationController(
-			rootViewController: NRGHomeViewController(style: .insetGrouped))
-		window.makeKeyAndVisible()
-		self.window = window
-		return true
+struct NRGHomeView: UIViewControllerRepresentable {
+	func makeUIViewController(context: Context) -> UINavigationController {
+		UINavigationController(rootViewController: NRGHomeViewController(style: .insetGrouped))
 	}
-	func application(_ application: UIApplication,
-		supportedInterfaceOrientationsFor window: UIWindow?) -> UIInterfaceOrientationMask {
-		.landscapeRight
-	}
+	func updateUIViewController(_ uiViewController: UINavigationController, context: Context) {}
 }
+
 @main
-struct NRGMain {
-	static func main() {
-		UIApplicationMain(CommandLine.argc, CommandLine.unsafeArgv, nil,
-			NSStringFromClass(NRGAppDelegate.self))
+struct SwiftUIApp: App {
+	var body: some Scene {
+		WindowGroup {
+			NRGHomeView()
+				.ignoresSafeArea()
+		}
 	}
 }
