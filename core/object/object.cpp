@@ -1346,6 +1346,10 @@ void Object::_reset_gdtype() const {
 	}
 }
 
+bool Object::_nrg_class_registered(const StringName &p_class) {
+	return ClassDB::class_exists(p_class);
+}
+
 void Object::autorelease_gdtype(GDType **r_type) {
 	ClassDB::gdtype_autorelease_pool.push_back(r_type);
 }

@@ -288,13 +288,13 @@ protected: \
 \
 public: \
 	static void initialize_class() { \
-		if (likely(ClassDB::class_exists(get_class_static()))) { \
+		if (likely(Object::_nrg_class_registered(get_class_static()))) { \
 			return; \
 		} \
 \
 		static BinaryMutex __init_mutex; \
 		MutexLock lock(__init_mutex); \
-		if (ClassDB::class_exists(get_class_static())) { \
+		if (Object::_nrg_class_registered(get_class_static())) { \
 			return; \
 		} \
 		m_inherits::initialize_class(); \
@@ -573,6 +573,7 @@ protected:
 	Variant _call_deferred_bind(const Variant **p_args, int p_argcount, Callable::CallError &r_error);
 
 	static void autorelease_gdtype(GDType **r_type);
+	static bool _nrg_class_registered(const StringName &p_class);
 
 	virtual const GDType &_get_typev() const { return get_gdtype_static(); }
 
