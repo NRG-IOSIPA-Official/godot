@@ -139,8 +139,10 @@ extern bool apple_embedded_relaunch(const List<String> &p_args);
 	{
 		// Resize whenever the Godot window size drifts from the
 		// view bounds (startup, rotation, PM <-> Editor relaunch).
-		static int nrg_frame = 0;
-		if (++nrg_frame % 30 == 0 && DisplayServerAppleEmbedded::get_singleton()) {
+		static CGSize nrg_last_bounds = CGSizeZero;
+		if (!CGSizeEqualToSize(nrg_last_bounds, view.bounds.size) &&
+				DisplayServerAppleEmbedded::get_singleton()) {
+			nrg_last_bounds = view.bounds.size;
 			DisplayServerAppleEmbedded::get_singleton()->resize_window(view.bounds.size);
 		}
 	}
@@ -177,6 +179,9 @@ extern bool apple_embedded_relaunch(const List<String> &p_args);
 		List<String> args;
 		if (os->nrg_take_pending_relaunch(args) || os->nrg_take_return_args(args)) {
 			apple_embedded_relaunch(args);
+			if (DisplayServerAppleEmbedded::get_singleton()) {
+				DisplayServerAppleEmbedded::get_singleton()->resize_window(view.bounds.size);
+			}
 		}
 	}
 }
