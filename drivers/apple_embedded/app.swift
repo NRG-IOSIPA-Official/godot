@@ -216,13 +216,27 @@ struct NRGHomeView: UIViewControllerRepresentable {
 	func updateUIViewController(_ uiViewController: UINavigationController, context: Context) {}
 }
 
+// NRG: UIKit entry, fullscreen window (no SwiftUI window sizing).
+final class NRGAppDelegate: NSObject, UIApplicationDelegate {
+	var window: UIWindow?
+	func application(_ application: UIApplication,
+		didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?) -> Bool {
+		let window = UIWindow(frame: UIScreen.main.bounds)
+		window.rootViewController = UINavigationController(
+			rootViewController: NRGHomeViewController(style: .insetGrouped))
+		window.makeKeyAndVisible()
+		self.window = window
+		return true
+	}
+	func application(_ application: UIApplication,
+		supportedInterfaceOrientationsFor window: UIWindow?) -> UIInterfaceOrientationMask {
+		.landscapeRight
+	}
+}
 @main
-struct SwiftUIApp: App {
-	@UIApplicationDelegateAdaptor(GDTApplicationDelegate.self) var appDelegate
-
-	var body: some Scene {
-		WindowGroup {
-			NRGHomeView()
-		}
+struct NRGMain {
+	static func main() {
+		UIApplicationMain(CommandLine.argc, CommandLine.unsafeArgv, nil,
+			NSStringFromClass(NRGAppDelegate.self))
 	}
 }
