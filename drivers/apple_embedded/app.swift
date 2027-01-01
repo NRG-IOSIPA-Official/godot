@@ -62,6 +62,10 @@ final class NRGHomeViewController: UITableViewController {
 	override func viewDidLoad() {
 		super.viewDidLoad()
 		title = "NRG Engine"
+		// iCodeX-style dark home.
+		overrideUserInterfaceStyle = .dark
+		tableView.backgroundColor = UIColor(red: 0.04, green: 0.05, blue: 0.10, alpha: 1)
+		navigationController?.navigationBar.prefersLargeTitles = true
 		showSplash()
 		navigationItem.rightBarButtonItem = UIBarButtonItem(
 			barButtonSystemItem: .add, target: self, action: #selector(createTapped))
@@ -162,7 +166,11 @@ final class NRGHomeViewController: UITableViewController {
 	}
 
 	override func tableView(_ tableView: UITableView, cellForRowAt indexPath: IndexPath) -> UITableViewCell {
-		let cell = UITableViewCell(style: .default, reuseIdentifier: nil)
+		let cell = UITableViewCell(style: .subtitle, reuseIdentifier: nil)
+		cell.backgroundColor = UIColor(red: 0.09, green: 0.11, blue: 0.18, alpha: 1)
+		cell.textLabel?.textColor = .white
+		cell.detailTextLabel?.textColor = UIColor(white: 0.65, alpha: 1)
+		cell.tintColor = UIColor(red: 0.25, green: 0.55, blue: 1.0, alpha: 1)
 		if indexPath.section == 1 {
 			cell.textLabel?.text = "Open Project Manager"
 			cell.imageView?.image = UIImage(systemName: "square.grid.2x2")
@@ -172,6 +180,7 @@ final class NRGHomeViewController: UITableViewController {
 			cell.selectionStyle = .none
 		} else {
 			cell.textLabel?.text = projects[indexPath.row].name
+			cell.detailTextLabel?.text = "Godot Project"
 			cell.imageView?.image = UIImage(systemName: "folder.fill")
 			cell.accessoryType = .disclosureIndicator
 		}
