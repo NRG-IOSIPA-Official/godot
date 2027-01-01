@@ -115,7 +115,7 @@ int apple_embedded_main(int argc, char **argv) {
 	// NRG Engine SwiftUI shell: open a chosen project directly.
 	{
 		NSString *nrg_project = [[NSUserDefaults standardUserDefaults] stringForKey:@"nrg_open_project"];
-		if (nrg_project.length > 0) {
+		if (nrg_project.length > 0 && [[NSFileManager defaultManager] fileExistsAtPath:[nrg_project stringByAppendingPathComponent:@"project.godot"]]) {
 			static char nrg_editor_arg[] = "--editor";
 			static char nrg_path_arg[] = "--path";
 			static char nrg_project_buf[1024];
