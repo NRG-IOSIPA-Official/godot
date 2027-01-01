@@ -128,10 +128,15 @@ final class NRGHomeViewController: UITableViewController {
 		tableView.reloadData()
 	}
 	func openEditor(projectPath: String?) {
-		// NRG: Godot UI disabled for now; new UI only.
-		let alert = UIAlertController(title: "NRG Engine", message: "Editor UI အသစ် လုပ်နေဆဲပါ", preferredStyle: .alert)
-		alert.addAction(UIAlertAction(title: "OK", style: .default))
-		present(alert, animated: true)
+		if let projectPath {
+			UserDefaults.standard.set(projectPath, forKey: "nrg_open_project")
+		} else {
+			UserDefaults.standard.removeObject(forKey: "nrg_open_project")
+		}
+		let godot = GDTViewController()
+		GDTAppDelegateService.viewController = godot
+		godot.modalPresentationStyle = .fullScreen
+		present(godot, animated: false)
 	}
 	@objc func createTapped() {
 		let alert = UIAlertController(title: "Create New Project", message: nil, preferredStyle: .alert)
