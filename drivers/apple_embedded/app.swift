@@ -62,9 +62,41 @@ final class NRGHomeViewController: UITableViewController {
 	override func viewDidLoad() {
 		super.viewDidLoad()
 		title = "NRG Engine"
+		showSplash()
 		navigationItem.rightBarButtonItem = UIBarButtonItem(
 			barButtonSystemItem: .add, target: self, action: #selector(createTapped))
 		reload()
+	}
+
+	func showSplash() {
+		let splash = UIView(frame: view.bounds)
+		splash.backgroundColor = UIColor(red: 0.04, green: 0.05, blue: 0.10, alpha: 1)
+		splash.autoresizingMask = [.flexibleWidth, .flexibleHeight]
+		let titleLabel = UILabel()
+		titleLabel.text = "NRG Engine"
+		titleLabel.textColor = .white
+		titleLabel.font = .boldSystemFont(ofSize: 40)
+		titleLabel.textAlignment = .center
+		let subLabel = UILabel()
+		subLabel.text = "Developer by NGI Studio"
+		subLabel.textColor = UIColor(white: 0.75, alpha: 1)
+		subLabel.font = .systemFont(ofSize: 17)
+		subLabel.textAlignment = .center
+		let stack = UIStackView(arrangedSubviews: [titleLabel, subLabel])
+		stack.axis = .vertical
+		stack.spacing = 10
+		stack.translatesAutoresizingMaskIntoConstraints = false
+		splash.addSubview(stack)
+		NSLayoutConstraint.activate([
+			stack.centerXAnchor.constraint(equalTo: splash.centerXAnchor),
+			stack.centerYAnchor.constraint(equalTo: splash.centerYAnchor),
+		])
+		view.addSubview(splash)
+		DispatchQueue.main.asyncAfter(deadline: .now() + 1.6) {
+			UIView.animate(withDuration: 0.4, animations: { splash.alpha = 0 }) { _ in
+				splash.removeFromSuperview()
+			}
+		}
 	}
 
 	func reload() {
