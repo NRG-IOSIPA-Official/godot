@@ -52,6 +52,9 @@ struct GodotSwiftUIViewController: UIViewControllerRepresentable {
 // @State macros are unavailable in the scons Swift build); the
 // Godot editor itself is unchanged and opens fullscreen.
 final class NRGHomeViewController: UITableViewController {
+	// NRG Engine: whole app is landscape fullscreen, no windowed mode.
+	override var supportedInterfaceOrientations: UIInterfaceOrientationMask { .landscapeRight }
+	override var prefersStatusBarHidden: Bool { true }
 	var projects: [(name: String, path: String)] = []
 
 	var projectsDir: URL {
