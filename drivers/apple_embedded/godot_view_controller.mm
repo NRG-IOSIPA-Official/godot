@@ -194,8 +194,9 @@
 			[scene requestGeometryUpdateWithPreferences:prefs errorHandler:nil];
 		}
 	}
-	self.view.contentScaleFactor = [UIScreen mainScreen].nativeScale;
-	self.view.layer.contentsScale = [UIScreen mainScreen].nativeScale;
+	self.view.contentScaleFactor = [UIScreen mainScreen].scale;
+	[self.view setNeedsLayout];
+	[self.view layoutIfNeeded];
 #ifdef IOS_ENABLED
 	[self propagateUIPreferencesToRootViewController];
 #endif

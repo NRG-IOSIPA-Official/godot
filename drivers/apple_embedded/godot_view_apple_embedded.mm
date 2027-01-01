@@ -239,6 +239,9 @@ static const float earth_gravity = 9.80665;
 }
 
 - (void)drawView {
+	static int nrg_draw = 0;
+	if (nrg_draw < 5) { fprintf(stderr, "NRG: drawView %d active=%d bounds=%.0fx%.0f scale=%.1f\n", nrg_draw, self.isActive, self.bounds.size.width, self.bounds.size.height, self.contentScaleFactor); }
+	nrg_draw++;
 	if (!self.isActive) {
 		print_verbose("Draw view not active!");
 		return;
