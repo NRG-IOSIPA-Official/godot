@@ -38,13 +38,13 @@ echo "Swift lib dir: $TOOLCHAIN_SWIFT_LIB"
 
 # -force_load: nothing references the SwiftUI @main object, so a normal
 # static link would drop it (and most of the editor) as dead code.
-clang++ -arch arm64 -isysroot "$SDK_PATH" -miphoneos-version-min=14.0 \
+clang++ -arch arm64 -isysroot "$SDK_PATH" -miphoneos-version-min=17.0 \
   -c "$ROOT/wrapper/plugins_stub.cpp" -o "$OUT_DIR/plugins_stub.o"
 
 clang++ \
   -arch arm64 \
   -isysroot "$SDK_PATH" \
-  -miphoneos-version-min=14.0 \
+  -miphoneos-version-min=17.0 \
   -Wl,-force_load,"$LIB" \
   -Wl,-dead_strip \
   "$OUT_DIR/plugins_stub.o" \
