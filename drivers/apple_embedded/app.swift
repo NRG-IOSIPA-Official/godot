@@ -28,22 +28,8 @@
 /* SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.                 */
 /**************************************************************************/
 
-import SwiftUI
 import UIKit
 
-struct GodotSwiftUIViewController: UIViewControllerRepresentable {
-
-	func makeUIViewController(context: Context) -> GDTViewController {
-		let viewController = GDTViewController()
-		GDTAppDelegateService.viewController = viewController
-		return viewController
-	}
-
-	func updateUIViewController(_ uiViewController: GDTViewController, context: Context) {
-		// NOOP
-	}
-
-}
 
 
 // NRG Engine UI (Stage UI-first): iCodeX-style dark home + NGI splash.
@@ -199,12 +185,6 @@ final class NRGHomeViewController: UITableViewController {
 			openEditor(projectPath: projects[indexPath.row].path)
 		}
 	}
-}
-struct NRGHomeView: UIViewControllerRepresentable {
-	func makeUIViewController(context: Context) -> UINavigationController {
-		UINavigationController(rootViewController: NRGHomeViewController(style: .insetGrouped))
-	}
-	func updateUIViewController(_ uiViewController: UINavigationController, context: Context) {}
 }
 
 // NRG: UIKit entry, fullscreen window (no SwiftUI window sizing).
