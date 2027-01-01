@@ -190,7 +190,7 @@
 		[self setNeedsUpdateOfSupportedInterfaceOrientations];
 		UIWindowScene *scene = self.view.window.windowScene;
 		if (scene) {
-			UIWindowSceneGeometryPreferencesIOS *prefs = [[UIWindowSceneGeometryPreferencesIOS alloc] initWithInterfaceOrientations:UIInterfaceOrientationMaskLandscape];
+			UIWindowSceneGeometryPreferencesIOS *prefs = [[UIWindowSceneGeometryPreferencesIOS alloc] initWithInterfaceOrientations:UIInterfaceOrientationMaskLandscapeRight];
 			[scene requestGeometryUpdateWithPreferences:prefs errorHandler:nil];
 		}
 	}
@@ -344,7 +344,7 @@
 
 - (UIInterfaceOrientationMask)supportedInterfaceOrientations {
 	// NRG Engine: editor is landscape-only, full screen.
-	return UIInterfaceOrientationMaskLandscape;
+	return UIInterfaceOrientationMaskLandscapeRight;
 
 	switch (DisplayServerAppleEmbedded::get_singleton()->screen_get_orientation(DisplayServerEnums::SCREEN_OF_MAIN_WINDOW)) {
 		case DisplayServerEnums::SCREEN_PORTRAIT:
@@ -358,7 +358,7 @@
 		case DisplayServerEnums::SCREEN_REVERSE_PORTRAIT:
 			return UIInterfaceOrientationMaskPortraitUpsideDown;
 		case DisplayServerEnums::SCREEN_SENSOR_LANDSCAPE:
-			return UIInterfaceOrientationMaskLandscape;
+			return UIInterfaceOrientationMaskLandscapeRight;
 		case DisplayServerEnums::SCREEN_SENSOR_PORTRAIT:
 			return UIInterfaceOrientationMaskPortrait | UIInterfaceOrientationMaskPortraitUpsideDown;
 		case DisplayServerEnums::SCREEN_SENSOR:
