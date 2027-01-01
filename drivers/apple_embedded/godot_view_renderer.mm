@@ -38,6 +38,8 @@
 extern bool apple_embedded_relaunch(const List<String> &p_args);
 
 #include "core/config/project_settings.h"
+#include "core/input/input.h"
+#include "core/input/input_event.h"
 #include "core/os/keyboard.h"
 #include "core/os/os.h"
 #import "drivers/apple_embedded/display_server_apple_embedded.h"
@@ -57,6 +59,7 @@ extern bool apple_embedded_relaunch(const List<String> &p_args);
 @property(assign, nonatomic) BOOL hasStartedMain;
 @property(assign, nonatomic) BOOL hasFinishedSetup;
 @property(strong, nonatomic) UIButton *nrgStopButton;
+@property(strong, nonatomic) UIView *nrgToolbar;
 
 @end
 
@@ -121,6 +124,25 @@ extern bool apple_embedded_relaunch(const List<String> &p_args);
 	}
 }
 
+- (void)nrgSendKey:(Key)key cmd:(BOOL)cmd {
+	Ref<InputEventKey> ev;
+	ev.instantiate();
+	ev->set_keycode(key);
+	ev->set_pressed(true);
+	ev->set_meta_pressed(cmd);
+	Input::get_singleton()->parse_input_event(ev);
+	Ref<InputEventKey> up;
+	up.instantiate();
+	up->set_keycode(key);
+	up->set_pressed(false);
+	up->set_meta_pressed(cmd);
+	Input::get_singleton()->parse_input_event(up);
+}
+- (void)nrgPlayPressed { [self nrgSendKey:Key::F5 cmd:NO]; }
+- (void)nrgSavePressed { [self nrgSendKey:Key::S cmd:YES]; }
+- (void)nrgUndoPressed { [self nrgSendKey:Key::Z cmd:YES]; }
+- (void)nrgRedoPressed { [self nrgSendKey:Key::Y cmd:YES]; }
+
 - (void)nrgStopPressed {
 	OS_AppleEmbedded::get_singleton()->nrg_request_quit_current();
 }
@@ -158,6 +180,30 @@ extern bool apple_embedded_relaunch(const List<String> &p_args);
 			[view bringSubviewToFront:self.nrgStopButton];
 		}
 	}
+
+	// NRG Engine iOS toolbar (iCodeX-style menu buttons over editor).
+	if (!self.nrgToolbar) {
+		UIView *bar = [[UIView alloc] initWithFrame:CGRectMake(0, 0, 360, 52)];
+		bar.backgroundColor = [[UIColor colorWithRed:0.04 green:0.05 blue:0.10 alpha:1] colorWithAlphaComponent:0.92];
+		bar.layer.cornerRadius = 16;
+		NSArray *titles = @[ @"\u25B6 Play", @"Save", @"Undo", @"Redo" ];
+		NSArray *actions = @[ @"nrgPlayPressed", @"nrgSavePressed", @"nrgUndoPressed", @"nrgRedoPressed" ];
+		for (NSUInteger i = 0; i < titles.count; i++) {
+			UIButton *b = [UIButton buttonWithType:UIButtonTypeSystem];
+			[b setTitle:titles[i] forState:UIControlStateNormal];
+			[b setTitleColor:UIColor.whiteColor forState:UIControlStateNormal];
+			b.titleLabel.font = [UIFont boldSystemFontOfSize:15];
+			b.frame = CGRectMake(6 + i * 88, 6, 82, 40);
+			b.backgroundColor = [UIColor colorWithRed:0.09 green:0.11 blue:0.18 alpha:1];
+			b.layer.cornerRadius = 12;
+			[b addTarget:self action:NSSelectorFromString(actions[i]) forControlEvents:UIControlEventTouchUpInside];
+			[bar addSubview:b];
+		}
+		self.nrgToolbar = bar;
+		[view addSubview:bar];
+	}
+	self.nrgToolbar.center = CGPointMake(view.bounds.size.width / 2, view.bounds.size.height - 36);
+	[view bringSubviewToFront:self.nrgToolbar];
 
 	if (exit_requested) {
 		// NRG Engine single-process relaunch: pending create_instance
