@@ -73,6 +73,11 @@
 	<string>NRG Engine projects may access photos you choose to import.</string>
 	<key>NSMicrophoneUsageDescription</key>
 	<string>NRG Engine projects may use the microphone.</string>
+	<key>UIDeviceFamily</key>
+	<array>
+		<integer>1</integer>
+		<integer>2</integer>
+	</array>
 	<key>UIRequiresFullScreen</key>
 	<true/>
 	<key>UIStatusBarHidden</key>
