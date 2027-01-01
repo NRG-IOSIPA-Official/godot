@@ -195,6 +195,11 @@
 		}
 	}
 	self.view.contentScaleFactor = [UIScreen mainScreen].scale;
+	// NRG Engine: never leave the black loading overlay up.
+	dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(2.0 * NSEC_PER_SEC)), dispatch_get_main_queue(), ^{
+		[self.godotLoadingOverlay removeFromSuperview];
+		self.godotLoadingOverlay = nil;
+	});
 	[self.view setNeedsLayout];
 	[self.view layoutIfNeeded];
 #ifdef IOS_ENABLED
