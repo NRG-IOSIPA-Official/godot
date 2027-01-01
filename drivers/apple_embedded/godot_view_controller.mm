@@ -137,6 +137,7 @@
 }
 
 - (instancetype)initWithNibName:(NSString *)nibNameOrNil bundle:(NSBundle *)nibBundleOrNil {
+	fprintf(stderr, "NRG: VC initWithNibName\n");
 	self = [super initWithNibName:nibNameOrNil bundle:nibBundleOrNil];
 
 	if (self) {
@@ -157,6 +158,7 @@
 }
 
 - (void)godot_commonInit {
+	fprintf(stderr, "NRG: VC commonInit\n");
 	// Initialize view controller values.
 }
 

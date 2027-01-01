@@ -75,6 +75,7 @@ int apple_embedded_main(int argc, char **argv) {
 			setvbuf(stdout, nullptr, _IOLBF, 0);
 			setvbuf(stderr, nullptr, _IOLBF, 0);
 			fprintf(stderr, "NRG Engine: apple_embedded_main start\n");
+			atexit([]() { fprintf(stderr, "NRG: atexit called\n"); fflush(stderr); });
 			signal(SIGSEGV, nrg_signal_handler);
 			signal(SIGABRT, nrg_signal_handler);
 			signal(SIGBUS, nrg_signal_handler);

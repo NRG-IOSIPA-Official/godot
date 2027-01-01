@@ -29,11 +29,13 @@
 /**************************************************************************/
 
 import SwiftUI
+import Foundation
 import UIKit
 
 struct GodotSwiftUIViewController: UIViewControllerRepresentable {
 
 	func makeUIViewController(context: Context) -> GDTViewController {
+		fputs("NRG: makeUIViewController\n", stderr)
 		let viewController = GDTViewController()
 		GDTAppDelegateService.viewController = viewController
 		return viewController
@@ -50,6 +52,7 @@ struct SwiftUIApp: App {
 	@UIApplicationDelegateAdaptor(GDTApplicationDelegate.self) var appDelegate
 
 	var body: some Scene {
+		let _ = fputs("NRG: SwiftUI body\n", stderr)
 		WindowGroup {
 			GodotSwiftUIViewController()
 				.ignoresSafeArea()
