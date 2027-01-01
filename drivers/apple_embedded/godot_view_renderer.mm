@@ -30,6 +30,8 @@
 
 #import "godot_view_renderer.h"
 
+#include <cstdio>
+
 #include "core/string/ustring.h"
 #include "core/templates/list.h"
 
@@ -61,6 +63,7 @@ extern bool apple_embedded_relaunch(const List<String> &p_args);
 @implementation GDTViewRenderer
 
 - (BOOL)setupView:(UIView *)view {
+	fprintf(stderr, "NRG: setupView finished=%d project=%d started=%d\n", self.hasFinishedSetup, self.hasFinishedProjectDataSetup, self.hasStartedMain);
 	if (self.hasFinishedSetup) {
 		return NO;
 	}
@@ -76,7 +79,9 @@ extern bool apple_embedded_relaunch(const List<String> &p_args);
 
 	if (!self.hasStartedMain) {
 		self.hasStartedMain = YES;
+		fprintf(stderr, "NRG: before OS start\n");
 		OS_AppleEmbedded::get_singleton()->start();
+		fprintf(stderr, "NRG: after OS start\n");
 		return YES;
 	}
 
@@ -88,7 +93,9 @@ extern bool apple_embedded_relaunch(const List<String> &p_args);
 - (void)setupProjectData {
 	self.hasFinishedProjectDataSetup = YES;
 
+	fprintf(stderr, "NRG: before Main::setup2\n");
 	Main::setup2();
+	fprintf(stderr, "NRG: after Main::setup2\n");
 
 	// this might be necessary before here
 	NSDictionary *dict = [[NSBundle mainBundle] infoDictionary];
