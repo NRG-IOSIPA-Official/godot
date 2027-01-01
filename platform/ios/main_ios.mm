@@ -39,8 +39,28 @@
 
 #include <cstdio>
 #include <unistd.h>
+#include <csignal>
+#include <execinfo.h>
+#include <cstdlib>
 
 static OS_IOS *os = nullptr;
+
+
+static void nrg_signal_handler(int sig) {
+	fprintf(stderr, "NRG: SIGNAL %d\n", sig);
+	void *frames[64];
+	int n = backtrace(frames, 64);
+	backtrace_symbols_fd(frames, n, STDERR_FILENO);
+	fflush(stderr);
+	_exit(128 + sig);
+}
+static void nrg_exception_handler(NSException *e) {
+	fprintf(stderr, "NRG: NSException %s: %s\n", [[e name] UTF8String], [[e reason] UTF8String]);
+	for (NSString *line in [e callStackSymbols]) {
+		fprintf(stderr, "NRG:   %s\n", [line UTF8String]);
+	}
+	fflush(stderr);
+}
 
 int apple_embedded_main(int argc, char **argv) {
 	// NRG Engine: capture stdout/stderr to Documents/nrg-engine.log so
@@ -55,6 +75,11 @@ int apple_embedded_main(int argc, char **argv) {
 			setvbuf(stdout, nullptr, _IOLBF, 0);
 			setvbuf(stderr, nullptr, _IOLBF, 0);
 			fprintf(stderr, "NRG Engine: apple_embedded_main start\n");
+			signal(SIGSEGV, nrg_signal_handler);
+			signal(SIGABRT, nrg_signal_handler);
+			signal(SIGBUS, nrg_signal_handler);
+			signal(SIGILL, nrg_signal_handler);
+			NSSetUncaughtExceptionHandler(nrg_exception_handler);
 			fflush(stderr);
 		}
 	}

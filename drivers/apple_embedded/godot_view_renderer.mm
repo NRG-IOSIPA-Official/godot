@@ -126,6 +126,9 @@ extern bool apple_embedded_relaunch(const List<String> &p_args);
 }
 
 - (void)renderOnView:(UIView *)view {
+	static int nrg_frame = 0;
+	if (nrg_frame < 5) { fprintf(stderr, "NRG: renderOnView frame %d\n", nrg_frame); }
+	nrg_frame++;
 	OS_AppleEmbedded *os = OS_AppleEmbedded::get_singleton();
 	if (!os) {
 		return;

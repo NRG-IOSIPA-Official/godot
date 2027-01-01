@@ -30,6 +30,8 @@
 
 #import "godot_view_apple_embedded.h"
 
+#include <cstdio>
+
 #include "core/config/project_settings.h"
 #include "core/os/keyboard.h"
 #include "core/string/ustring.h"
@@ -216,6 +218,7 @@ static const float earth_gravity = 9.80665;
 }
 
 - (void)startRendering {
+	fprintf(stderr, "NRG: GDTView startRendering\n");
 	if (self.isActive) {
 		return;
 	}

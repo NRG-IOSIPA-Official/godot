@@ -124,7 +124,9 @@
 
 - (void)loadView {
 	fprintf(stderr, "NRG: loadView\n");
+	fprintf(stderr, "NRG: before GDTViewCreate\n");
 	GDTView *view = GDTViewCreate();
+	fprintf(stderr, "NRG: after GDTViewCreate %p\n", view);
 	GDTViewRenderer *renderer = [[GDTViewRenderer alloc] init];
 
 	self.renderer = renderer;
@@ -167,7 +169,9 @@
 	fprintf(stderr, "NRG: viewDidLoad\n");
 	[super viewDidLoad];
 
+	fprintf(stderr, "NRG: before observeKeyboard\n");
 	[self observeKeyboard];
+	fprintf(stderr, "NRG: before displayLoadingOverlay\n");
 	[self displayLoadingOverlay];
 
 	[self setNeedsUpdateOfScreenEdgesDeferringSystemGestures];
@@ -176,7 +180,9 @@
 - (void)viewDidAppear:(BOOL)animated {
 	fprintf(stderr, "NRG: viewDidAppear\n");
 	[super viewDidAppear:animated];
+	fprintf(stderr, "NRG: before startRendering\n");
 	[self.godotView startRendering];
+	fprintf(stderr, "NRG: after startRendering\n");
 #ifdef IOS_ENABLED
 	[self propagateUIPreferencesToRootViewController];
 #endif
