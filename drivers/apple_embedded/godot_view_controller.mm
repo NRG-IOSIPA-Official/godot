@@ -30,6 +30,8 @@
 
 #import "godot_view_controller.h"
 
+#include <cstdio>
+
 #include "core/config/project_settings.h"
 #import "drivers/apple_embedded/display_server_apple_embedded.h"
 #import "drivers/apple_embedded/godot_keyboard_input_view.h"
@@ -121,6 +123,7 @@
 }
 
 - (void)loadView {
+	fprintf(stderr, "NRG: loadView\n");
 	GDTView *view = GDTViewCreate();
 	GDTViewRenderer *renderer = [[GDTViewRenderer alloc] init];
 
@@ -161,6 +164,7 @@
 }
 
 - (void)viewDidLoad {
+	fprintf(stderr, "NRG: viewDidLoad\n");
 	[super viewDidLoad];
 
 	[self observeKeyboard];
@@ -170,6 +174,7 @@
 }
 
 - (void)viewDidAppear:(BOOL)animated {
+	fprintf(stderr, "NRG: viewDidAppear\n");
 	[super viewDidAppear:animated];
 	[self.godotView startRendering];
 #ifdef IOS_ENABLED
