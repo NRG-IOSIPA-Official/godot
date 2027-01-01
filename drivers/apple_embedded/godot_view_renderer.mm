@@ -134,6 +134,15 @@ extern bool apple_embedded_relaunch(const List<String> &p_args);
 		return;
 	}
 
+	// NRG Engine: keep the Godot window matched to the view bounds
+	// during startup/rotation so the UI fills the screen sharply.
+	{
+		static int nrg_resize_frames = 0;
+		if (nrg_resize_frames < 180) {
+			nrg_resize_frames++;
+			DisplayServerAppleEmbedded::get_singleton()->resize_window(view.bounds.size);
+		}
+	}
 	bool exit_requested = os->iterate();
 
 	// NRG Engine: Stop overlay while a Play session runs in-process.
