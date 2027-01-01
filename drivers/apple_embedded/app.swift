@@ -64,6 +64,33 @@ final class NRGHomeViewController: UITableViewController {
 		navigationController?.navigationBar.prefersLargeTitles = true
 		navigationItem.rightBarButtonItem = UIBarButtonItem(
 			barButtonSystemItem: .add, target: self, action: #selector(createTapped))
+		// Xogot-style hero header (NRG branding).
+		let hero = UIView(frame: CGRect(x: 0, y: 0, width: view.bounds.width, height: 220))
+		hero.backgroundColor = UIColor(red: 0.10, green: 0.11, blue: 0.16, alpha: 1)
+		let heroTitle = UILabel()
+		heroTitle.text = "NRG Engine"
+		heroTitle.textColor = .white
+		heroTitle.font = .boldSystemFont(ofSize: 48)
+		heroTitle.textAlignment = .center
+		let createBtn = UIButton(type: .system)
+		createBtn.setTitle("Create Game", for: .normal)
+		createBtn.setTitleColor(.white, for: .normal)
+		createBtn.titleLabel?.font = .boldSystemFont(ofSize: 17)
+		createBtn.backgroundColor = UIColor(red: 0.25, green: 0.55, blue: 1.0, alpha: 1)
+		createBtn.layer.cornerRadius = 24
+		createBtn.addTarget(self, action: #selector(createTapped), for: .touchUpInside)
+		let heroStack = UIStackView(arrangedSubviews: [heroTitle, createBtn])
+		heroStack.axis = .vertical
+		heroStack.spacing = 18
+		heroStack.alignment = .center
+		heroStack.translatesAutoresizingMaskIntoConstraints = false
+		hero.addSubview(heroStack)
+		NSLayoutConstraint.activate([
+			heroStack.centerXAnchor.constraint(equalTo: hero.centerXAnchor),
+			heroStack.centerYAnchor.constraint(equalTo: hero.centerYAnchor),
+			createBtn.widthAnchor.constraint(equalToConstant: 220),
+			createBtn.heightAnchor.constraint(equalToConstant: 48)])
+		tableView.tableHeaderView = hero
 		reload()
 		showSplash()
 	}
