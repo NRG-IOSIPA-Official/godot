@@ -39,6 +39,8 @@ final class NRGHomeViewController: UITableViewController {
 	override var supportedInterfaceOrientations: UIInterfaceOrientationMask { .landscapeRight }
 	override var prefersStatusBarHidden: Bool { true }
 	var projects: [(name: String, path: String)] = []
+	var allProjects: [(name: String, path: String)] = []
+	var searchText = ""
 	var projectsDir: URL {
 		FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
 			.appendingPathComponent("Projects")
@@ -50,8 +52,15 @@ final class NRGHomeViewController: UITableViewController {
 		overrideUserInterfaceStyle = .dark
 		tableView.backgroundColor = UIColor(red: 0.04, green: 0.05, blue: 0.10, alpha: 1)
 		navigationController?.navigationBar.prefersLargeTitles = true
-		navigationItem.rightBarButtonItem = UIBarButtonItem(
-			barButtonSystemItem: .add, target: self, action: #selector(createTapped))
+		navigationItem.rightBarButtonItems = [
+			UIBarButtonItem(barButtonSystemItem: .add, target: self, action: #selector(createTapped)),
+			UIBarButtonItem(image: UIImage(systemName: "square.and.arrow.down"),
+				style: .plain, target: self, action: #selector(importTapped))]
+		let search = UISearchController(searchResultsController: nil)
+		search.searchResultsUpdater = self
+		search.obscuresBackgroundDuringPresentation = false
+		search.searchBar.placeholder = "Search projects"
+		navigationItem.searchController = search
 		// Xogot-style hero header (NRG branding).
 		let hero = UIView(frame: CGRect(x: 0, y: 0, width: view.bounds.width, height: 280))
 		hero.backgroundColor = UIColor(red: 0.10, green: 0.11, blue: 0.16, alpha: 1)
@@ -112,9 +121,10 @@ final class NRGHomeViewController: UITableViewController {
 		let fm = FileManager.default
 		try? fm.createDirectory(at: projectsDir, withIntermediateDirectories: true)
 		let items = (try? fm.contentsOfDirectory(at: projectsDir, includingPropertiesForKeys: nil)) ?? []
-		projects = items.filter {
+		allProjects = items.filter {
 			fm.fileExists(atPath: $0.appendingPathComponent("project.godot").path)
 		}.map { (name: $0.lastPathComponent, path: $0.path) }.sorted { $0.name < $1.name }
+		projects = searchText.isEmpty ? allProjects : allProjects.filter { $0.name.localizedCaseInsensitiveContains(searchText) }
 		tableView.reloadData()
 	}
 	func openEditor(projectPath: String?) {
@@ -178,6 +188,43 @@ final class NRGHomeViewController: UITableViewController {
 		}
 		return cell
 	}
+	@objc func importTapped() {
+		let picker = UIDocumentPickerViewController(forOpeningContentTypes: [.folder, .zip])
+		picker.delegate = self
+		present(picker, animated: true)
+	}
+	override func tableView(_ tableView: UITableView,
+		contextMenuConfigurationForRowAt indexPath: IndexPath,
+		point: CGPoint) -> UIContextMenuConfiguration? {
+		guard !projects.isEmpty, indexPath.section == 0 else { return nil }
+		let project = projects[indexPath.row]
+		return UIContextMenuConfiguration(identifier: nil, previewProvider: nil) { _ in
+			let rename = UIAction(title: "Rename", image: UIImage(systemName: "pencil")) { _ in
+				let alert = UIAlertController(title: "Rename Project", message: nil, preferredStyle: .alert)
+				alert.addTextField { $0.text = project.name }
+				alert.addAction(UIAlertAction(title: "Cancel", style: .cancel))
+				alert.addAction(UIAlertAction(title: "Rename", style: .default) { _ in
+					let name = (alert.textFields?.first?.text ?? "").trimmingCharacters(in: .whitespaces)
+					guard !name.isEmpty else { return }
+					let dest = self.projectsDir.appendingPathComponent(name)
+					try? FileManager.default.moveItem(atPath: project.path, toPath: dest.path)
+					self.reload()
+				})
+				self.present(alert, animated: true)
+			}
+			let duplicate = UIAction(title: "Duplicate", image: UIImage(systemName: "doc.on.doc")) { _ in
+				let dest = self.projectsDir.appendingPathComponent(project.name + " Copy")
+				try? FileManager.default.copyItem(atPath: project.path, toPath: dest.path)
+				self.reload()
+			}
+			let delete = UIAction(title: "Delete", image: UIImage(systemName: "trash"),
+				attributes: .destructive) { _ in
+				try? FileManager.default.removeItem(atPath: project.path)
+				self.reload()
+			}
+			return UIMenu(children: [rename, duplicate, delete])
+		}
+	}
 	override func tableView(_ tableView: UITableView, didSelectRowAt indexPath: IndexPath) {
 		tableView.deselectRow(at: indexPath, animated: true)
 		if indexPath.section == 1 {
@@ -185,6 +232,22 @@ final class NRGHomeViewController: UITableViewController {
 		} else if !projects.isEmpty {
 			openEditor(projectPath: projects[indexPath.row].path)
 		}
+	}
+}
+
+extension NRGHomeViewController: UISearchResultsUpdating, UIDocumentPickerDelegate {
+	func updateSearchResults(for searchController: UISearchController) {
+		searchText = searchController.searchBar.text ?? ""
+		reload()
+	}
+	func documentPicker(_ controller: UIDocumentPickerViewController,
+		didPickDocumentsAt urls: [URL]) {
+		guard let url = urls.first else { return }
+		let dest = projectsDir.appendingPathComponent(url.lastPathComponent)
+		let scoped = url.startAccessingSecurityScopedResource()
+		try? FileManager.default.copyItem(at: url, to: dest)
+		if scoped { url.stopAccessingSecurityScopedResource() }
+		reload()
 	}
 }
 
