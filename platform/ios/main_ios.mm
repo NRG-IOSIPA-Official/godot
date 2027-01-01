@@ -42,6 +42,7 @@
 #include <csignal>
 #include <execinfo.h>
 #include <cstdlib>
+#include <cstring>
 
 static OS_IOS *os = nullptr;
 
@@ -111,6 +112,21 @@ int apple_embedded_main(int argc, char **argv) {
 
 	godot_init_profiler();
 
+	// NRG Engine SwiftUI shell: open a chosen project directly.
+	{
+		NSString *nrg_project = [[NSUserDefaults standardUserDefaults] stringForKey:@"nrg_open_project"];
+		if (nrg_project.length > 0) {
+			static char nrg_editor_arg[] = "--editor";
+			static char nrg_path_arg[] = "--path";
+			static char nrg_project_buf[1024];
+			strncpy(nrg_project_buf, [nrg_project UTF8String], sizeof(nrg_project_buf) - 1);
+			fargv[1] = nrg_editor_arg;
+			fargv[2] = nrg_path_arg;
+			fargv[3] = nrg_project_buf;
+			argc = 4;
+			fprintf(stderr, "NRG: shell open project %s\n", nrg_project_buf);
+		}
+	}
 	fprintf(stderr, "NRG: before Main::setup\n");
 	Error err = Main::setup(fargv[0], argc - 1, &fargv[1], false);
 	fprintf(stderr, "NRG: Main::setup err=%d\n", (int)err);
