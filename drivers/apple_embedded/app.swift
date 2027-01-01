@@ -56,6 +56,16 @@ final class NRGHomeViewController: UITableViewController {
 		FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
 			.appendingPathComponent("Projects")
 	}
+	override func viewDidLayoutSubviews() {
+		super.viewDidLayoutSubviews()
+		let screen = UIScreen.main.bounds
+		let w = max(screen.width, screen.height)
+		let h = min(screen.width, screen.height)
+		if view.bounds.size != CGSize(width: w, height: h) {
+			view.frame = CGRect(x: 0, y: 0, width: w, height: h)
+		}
+		navigationController?.view.frame = view.frame
+	}
 	override func viewDidLoad() {
 		super.viewDidLoad()
 		title = "NRG Engine"
@@ -130,15 +140,10 @@ final class NRGHomeViewController: UITableViewController {
 		tableView.reloadData()
 	}
 	func openEditor(projectPath: String?) {
-		if let projectPath {
-			UserDefaults.standard.set(projectPath, forKey: "nrg_open_project")
-		} else {
-			UserDefaults.standard.removeObject(forKey: "nrg_open_project")
-		}
-		let godot = GDTViewController()
-		GDTAppDelegateService.viewController = godot
-		godot.modalPresentationStyle = .fullScreen
-		present(godot, animated: false)
+		// NRG: Godot UI disabled for now; new UI only.
+		let alert = UIAlertController(title: "NRG Engine", message: "Editor UI အသစ် လုပ်နေဆဲပါ", preferredStyle: .alert)
+		alert.addAction(UIAlertAction(title: "OK", style: .default))
+		present(alert, animated: true)
 	}
 	@objc func createTapped() {
 		let alert = UIAlertController(title: "Create New Project", message: nil, preferredStyle: .alert)
@@ -168,7 +173,7 @@ final class NRGHomeViewController: UITableViewController {
 		})
 		present(alert, animated: true)
 	}
-	override func numberOfSections(in tableView: UITableView) -> Int { 2 }
+	override func numberOfSections(in tableView: UITableView) -> Int { 1 }
 	override func tableView(_ tableView: UITableView, titleForHeaderInSection section: Int) -> String? {
 		section == 0 ? "Projects" : nil
 	}
