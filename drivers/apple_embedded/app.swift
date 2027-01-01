@@ -48,24 +48,23 @@ struct GodotSwiftUIViewController: UIViewControllerRepresentable {
 }
 
 
-// NRG Engine: SwiftUI shell (Stage 1). The Godot editor itself is
-// unchanged; this home screen lists/creates projects and opens the
-// editor fullscreen.
-struct NRGProject: Identifiable {
-	let id: String
-	let name: String
-	let path: String
-}
-
-struct NRGHomeView: View {
-	@State private var projects: [NRGProject] = []
-	@State private var showEditor = false
-	@State private var newName = ""
-	@State private var showCreate = false
+// NRG Engine: iOS shell (Stage 1). UIKit home screen (SwiftUI
+// @State macros are unavailable in the scons Swift build); the
+// Godot editor itself is unchanged and opens fullscreen.
+final class NRGHomeViewController: UITableViewController {
+	var projects: [(name: String, path: String)] = []
 
 	var projectsDir: URL {
 		FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
 			.appendingPathComponent("Projects")
+	}
+
+	override func viewDidLoad() {
+		super.viewDidLoad()
+		title = "NRG Engine"
+		navigationItem.rightBarButtonItem = UIBarButtonItem(
+			barButtonSystemItem: .add, target: self, action: #selector(createTapped))
+		reload()
 	}
 
 	func reload() {
@@ -74,90 +73,94 @@ struct NRGHomeView: View {
 		let items = (try? fm.contentsOfDirectory(at: projectsDir, includingPropertiesForKeys: nil)) ?? []
 		projects = items.filter {
 			fm.fileExists(atPath: $0.appendingPathComponent("project.godot").path)
-		}.map { NRGProject(id: $0.path, name: $0.lastPathComponent, path: $0.path) }
+		}.map { (name: $0.lastPathComponent, path: $0.path) }
 			.sorted { $0.name < $1.name }
+		tableView.reloadData()
 	}
 
-	func open(_ project: NRGProject?) {
-		if let project {
-			UserDefaults.standard.set(project.path, forKey: "nrg_open_project")
+	func openEditor(projectPath: String?) {
+		if let projectPath {
+			UserDefaults.standard.set(projectPath, forKey: "nrg_open_project")
 		} else {
 			UserDefaults.standard.removeObject(forKey: "nrg_open_project")
 		}
-		showEditor = true
+		let godot = GDTViewController()
+		GDTAppDelegateService.viewController = godot
+		godot.modalPresentationStyle = .fullScreen
+		present(godot, animated: false)
 	}
 
-	func createProject() {
-		let name = newName.trimmingCharacters(in: .whitespaces)
-		guard !name.isEmpty else { return }
-		let dir = projectsDir.appendingPathComponent(name)
-		try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
-		let config = """
-		; Engine configuration file.
-		; It's best edited using the editor UI and not directly.
+	@objc func createTapped() {
+		let alert = UIAlertController(title: "Create New Project", message: nil, preferredStyle: .alert)
+		alert.addTextField { $0.placeholder = "Project Name" }
+		alert.addAction(UIAlertAction(title: "Cancel", style: .cancel))
+		alert.addAction(UIAlertAction(title: "Create", style: .default) { _ in
+			let name = (alert.textFields?.first?.text ?? "").trimmingCharacters(in: .whitespaces)
+			guard !name.isEmpty else { return }
+			let dir = self.projectsDir.appendingPathComponent(name)
+			try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+			let config = """
+			config_version=5
 
-		config_version=5
+			[application]
 
-		[application]
+			config/name="\(name)"
+			config/features=PackedStringArray("4.7", "GL Compatibility")
 
-		config/name="\(name)"
-		config/features=PackedStringArray("4.7", "GL Compatibility")
+			[rendering]
 
-		[rendering]
-
-		renderer/rendering_method="gl_compatibility"
-		renderer/rendering_method.mobile="gl_compatibility"
-		"""
-		try? config.write(to: dir.appendingPathComponent("project.godot"), atomically: true, encoding: .utf8)
-		newName = ""
-		showCreate = false
-		reload()
-		open(NRGProject(id: dir.path, name: name, path: dir.path))
+			renderer/rendering_method="gl_compatibility"
+			renderer/rendering_method.mobile="gl_compatibility"
+			"""
+			try? config.write(to: dir.appendingPathComponent("project.godot"), atomically: true, encoding: .utf8)
+			self.reload()
+			self.openEditor(projectPath: dir.path)
+		})
+		present(alert, animated: true)
 	}
 
-	var body: some View {
-		if showEditor {
-			GodotSwiftUIViewController().ignoresSafeArea()
+	override func numberOfSections(in tableView: UITableView) -> Int { 2 }
+
+	override func tableView(_ tableView: UITableView, titleForHeaderInSection section: Int) -> String? {
+		section == 0 ? "Projects" : nil
+	}
+
+	override func tableView(_ tableView: UITableView, numberOfRowsInSection section: Int) -> Int {
+		section == 0 ? max(projects.count, 1) : 1
+	}
+
+	override func tableView(_ tableView: UITableView, cellForRowAt indexPath: IndexPath) -> UITableViewCell {
+		let cell = UITableViewCell(style: .default, reuseIdentifier: nil)
+		if indexPath.section == 1 {
+			cell.textLabel?.text = "Open Project Manager"
+			cell.imageView?.image = UIImage(systemName: "square.grid.2x2")
+		} else if projects.isEmpty {
+			cell.textLabel?.text = "No projects yet"
+			cell.textLabel?.textColor = .secondaryLabel
+			cell.selectionStyle = .none
 		} else {
-			NavigationStack {
-				List {
-					Section("Projects") {
-						if projects.isEmpty {
-							Text("No projects yet").foregroundStyle(.secondary)
-						}
-						ForEach(projects) { project in
-							Button {
-								open(project)
-							} label: {
-								Label(project.name, systemImage: "folder.fill")
-							}
-						}
-					}
-					Section {
-						Button {
-							open(nil)
-						} label: {
-							Label("Open Project Manager", systemImage: "square.grid.2x2")
-						}
-					}
-				}
-				.navigationTitle("NRG Engine")
-				.toolbar {
-					Button {
-						showCreate = true
-					} label: {
-						Label("Create", systemImage: "plus")
-					}
-				}
-				.alert("Create New Project", isPresented: $showCreate) {
-					TextField("Project Name", text: $newName)
-					Button("Cancel", role: .cancel) {}
-					Button("Create") { createProject() }
-				}
-				.onAppear { reload() }
-			}
+			cell.textLabel?.text = projects[indexPath.row].name
+			cell.imageView?.image = UIImage(systemName: "folder.fill")
+			cell.accessoryType = .disclosureIndicator
+		}
+		return cell
+	}
+
+	override func tableView(_ tableView: UITableView, didSelectRowAt indexPath: IndexPath) {
+		tableView.deselectRow(at: indexPath, animated: true)
+		if indexPath.section == 1 {
+			openEditor(projectPath: nil)
+		} else if !projects.isEmpty {
+			openEditor(projectPath: projects[indexPath.row].path)
 		}
 	}
+}
+
+struct NRGHomeView: UIViewControllerRepresentable {
+	func makeUIViewController(context: Context) -> UINavigationController {
+		UINavigationController(rootViewController: NRGHomeViewController(style: .insetGrouped))
+	}
+	func updateUIViewController(_ uiViewController: UINavigationController, context: Context) {}
 }
 
 @main
