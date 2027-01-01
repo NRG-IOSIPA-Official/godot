@@ -45,14 +45,149 @@ struct GodotSwiftUIViewController: UIViewControllerRepresentable {
 
 }
 
+
+// NRG Engine UI (Stage UI-first): iCodeX-style dark home + NGI splash.
+// Engine/editor core unchanged; UI replaced piece by piece.
+final class NRGHomeViewController: UITableViewController {
+	override var supportedInterfaceOrientations: UIInterfaceOrientationMask { .landscapeRight }
+	override var prefersStatusBarHidden: Bool { true }
+	var projects: [(name: String, path: String)] = []
+	var projectsDir: URL {
+		FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
+			.appendingPathComponent("Projects")
+	}
+	override func viewDidLoad() {
+		super.viewDidLoad()
+		title = "NRG Engine"
+		overrideUserInterfaceStyle = .dark
+		tableView.backgroundColor = UIColor(red: 0.04, green: 0.05, blue: 0.10, alpha: 1)
+		navigationController?.navigationBar.prefersLargeTitles = true
+		navigationItem.rightBarButtonItem = UIBarButtonItem(
+			barButtonSystemItem: .add, target: self, action: #selector(createTapped))
+		reload()
+		showSplash()
+	}
+	func showSplash() {
+		let splash = UIView(frame: view.bounds)
+		splash.backgroundColor = UIColor(red: 0.04, green: 0.05, blue: 0.10, alpha: 1)
+		splash.autoresizingMask = [.flexibleWidth, .flexibleHeight]
+		let t = UILabel(); t.text = "NRG Engine"; t.textColor = .white
+		t.font = .boldSystemFont(ofSize: 40); t.textAlignment = .center
+		let sub = UILabel(); sub.text = "Developer by NGI Studio"
+		sub.textColor = UIColor(white: 0.75, alpha: 1); sub.font = .systemFont(ofSize: 17)
+		sub.textAlignment = .center
+		let stack = UIStackView(arrangedSubviews: [t, sub])
+		stack.axis = .vertical; stack.spacing = 10
+		stack.translatesAutoresizingMaskIntoConstraints = false
+		splash.addSubview(stack)
+		NSLayoutConstraint.activate([
+			stack.centerXAnchor.constraint(equalTo: splash.centerXAnchor),
+			stack.centerYAnchor.constraint(equalTo: splash.centerYAnchor)])
+		view.addSubview(splash)
+		DispatchQueue.main.asyncAfter(deadline: .now() + 1.6) {
+			UIView.animate(withDuration: 0.4, animations: { splash.alpha = 0 }) { _ in
+				splash.removeFromSuperview()
+			}
+		}
+	}
+	func reload() {
+		let fm = FileManager.default
+		try? fm.createDirectory(at: projectsDir, withIntermediateDirectories: true)
+		let items = (try? fm.contentsOfDirectory(at: projectsDir, includingPropertiesForKeys: nil)) ?? []
+		projects = items.filter {
+			fm.fileExists(atPath: $0.appendingPathComponent("project.godot").path)
+		}.map { (name: $0.lastPathComponent, path: $0.path) }.sorted { $0.name < $1.name }
+		tableView.reloadData()
+	}
+	func openEditor(projectPath: String?) {
+		if let projectPath {
+			UserDefaults.standard.set(projectPath, forKey: "nrg_open_project")
+		} else {
+			UserDefaults.standard.removeObject(forKey: "nrg_open_project")
+		}
+		let godot = GDTViewController()
+		GDTAppDelegateService.viewController = godot
+		godot.modalPresentationStyle = .fullScreen
+		present(godot, animated: false)
+	}
+	@objc func createTapped() {
+		let alert = UIAlertController(title: "Create New Project", message: nil, preferredStyle: .alert)
+		alert.addTextField { $0.placeholder = "Project Name" }
+		alert.addAction(UIAlertAction(title: "Cancel", style: .cancel))
+		alert.addAction(UIAlertAction(title: "Create", style: .default) { _ in
+			let name = (alert.textFields?.first?.text ?? "").trimmingCharacters(in: .whitespaces)
+			guard !name.isEmpty else { return }
+			let dir = self.projectsDir.appendingPathComponent(name)
+			try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+			let config = """
+			config_version=5
+
+			[application]
+
+			config/name="\(name)"
+			config/features=PackedStringArray("4.7", "GL Compatibility")
+
+			[rendering]
+
+			renderer/rendering_method="gl_compatibility"
+			renderer/rendering_method.mobile="gl_compatibility"
+			"""
+			try? config.write(to: dir.appendingPathComponent("project.godot"), atomically: true, encoding: .utf8)
+			self.reload()
+			self.openEditor(projectPath: dir.path)
+		})
+		present(alert, animated: true)
+	}
+	override func numberOfSections(in tableView: UITableView) -> Int { 2 }
+	override func tableView(_ tableView: UITableView, titleForHeaderInSection section: Int) -> String? {
+		section == 0 ? "Projects" : nil
+	}
+	override func tableView(_ tableView: UITableView, numberOfRowsInSection section: Int) -> Int {
+		section == 0 ? max(projects.count, 1) : 1
+	}
+	override func tableView(_ tableView: UITableView, cellForRowAt indexPath: IndexPath) -> UITableViewCell {
+		let cell = UITableViewCell(style: .subtitle, reuseIdentifier: nil)
+		cell.backgroundColor = UIColor(red: 0.09, green: 0.11, blue: 0.18, alpha: 1)
+		cell.textLabel?.textColor = .white
+		cell.detailTextLabel?.textColor = UIColor(white: 0.65, alpha: 1)
+		cell.tintColor = UIColor(red: 0.25, green: 0.55, blue: 1.0, alpha: 1)
+		if indexPath.section == 1 {
+			cell.textLabel?.text = "Open Project Manager"
+			cell.imageView?.image = UIImage(systemName: "square.grid.2x2")
+		} else if projects.isEmpty {
+			cell.textLabel?.text = "No projects yet"
+			cell.selectionStyle = .none
+		} else {
+			cell.textLabel?.text = projects[indexPath.row].name
+			cell.detailTextLabel?.text = "Game Project"
+			cell.imageView?.image = UIImage(systemName: "folder.fill")
+			cell.accessoryType = .disclosureIndicator
+		}
+		return cell
+	}
+	override func tableView(_ tableView: UITableView, didSelectRowAt indexPath: IndexPath) {
+		tableView.deselectRow(at: indexPath, animated: true)
+		if indexPath.section == 1 {
+			openEditor(projectPath: nil)
+		} else if !projects.isEmpty {
+			openEditor(projectPath: projects[indexPath.row].path)
+		}
+	}
+}
+struct NRGHomeView: UIViewControllerRepresentable {
+	func makeUIViewController(context: Context) -> UINavigationController {
+		UINavigationController(rootViewController: NRGHomeViewController(style: .insetGrouped))
+	}
+	func updateUIViewController(_ uiViewController: UINavigationController, context: Context) {}
+}
+
 @main
 struct SwiftUIApp: App {
 	@UIApplicationDelegateAdaptor(GDTApplicationDelegate.self) var appDelegate
 
 	var body: some Scene {
 		WindowGroup {
-			GodotSwiftUIViewController()
-				.ignoresSafeArea()
+			NRGHomeView()
 		}
 	}
 }
