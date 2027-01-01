@@ -185,6 +185,17 @@
 	fprintf(stderr, "NRG: before startRendering\n");
 	[self.godotView startRendering];
 	fprintf(stderr, "NRG: after startRendering\n");
+	// NRG Engine: force landscape, native resolution.
+	if (@available(iOS 16.0, *)) {
+		[self setNeedsUpdateOfSupportedInterfaceOrientations];
+		UIWindowScene *scene = self.view.window.windowScene;
+		if (scene) {
+			UIWindowSceneGeometryPreferencesIOS *prefs = [[UIWindowSceneGeometryPreferencesIOS alloc] initWithInterfaceOrientations:UIInterfaceOrientationMaskLandscape];
+			[scene requestGeometryUpdateWithPreferences:prefs errorHandler:nil];
+		}
+	}
+	self.view.contentScaleFactor = [UIScreen mainScreen].nativeScale;
+	self.view.layer.contentsScale = [UIScreen mainScreen].nativeScale;
 #ifdef IOS_ENABLED
 	[self propagateUIPreferencesToRootViewController];
 #endif
@@ -328,20 +339,11 @@
 		return NO;
 	}
 
-	switch (DisplayServerAppleEmbedded::get_singleton()->screen_get_orientation(DisplayServerEnums::SCREEN_OF_MAIN_WINDOW)) {
-		case DisplayServerEnums::SCREEN_SENSOR:
-		case DisplayServerEnums::SCREEN_SENSOR_LANDSCAPE:
-		case DisplayServerEnums::SCREEN_SENSOR_PORTRAIT:
-			return YES;
-		default:
-			return NO;
-	}
 }
 
 - (UIInterfaceOrientationMask)supportedInterfaceOrientations {
-	if (!DisplayServerAppleEmbedded::get_singleton()) {
-		return UIInterfaceOrientationMaskAll;
-	}
+	// NRG Engine: editor is landscape-only, full screen.
+	return UIInterfaceOrientationMaskLandscape;
 
 	switch (DisplayServerAppleEmbedded::get_singleton()->screen_get_orientation(DisplayServerEnums::SCREEN_OF_MAIN_WINDOW)) {
 		case DisplayServerEnums::SCREEN_PORTRAIT:

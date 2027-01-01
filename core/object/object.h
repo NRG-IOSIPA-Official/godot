@@ -253,19 +253,17 @@ private: \
 \
 	static GDType &get_gdtype_static_mutable() { \
 		static GDType *gdtype = nullptr; \
-		static bool initialized = false; \
-		if (likely(initialized)) { \
+		if (likely(gdtype != nullptr)) { \
 			return *gdtype; \
 		} \
 \
 		static BinaryMutex __init_mutex; \
 		MutexLock lock(__init_mutex); \
-		if (initialized) { \
+		if (gdtype != nullptr) { \
 			return *gdtype; \
 		} \
 		gdtype = memnew(GDType(&super_type::get_gdtype_static(), StringName(#m_class))); \
 		m_class::autorelease_gdtype(&gdtype); \
-		initialized = true; \
 		return *gdtype; \
 	} \
 \
@@ -290,14 +288,13 @@ protected: \
 \
 public: \
 	static void initialize_class() { \
-		static bool initialized = false; \
-		if (likely(initialized)) { \
+		if (likely(ClassDB::class_exists(get_class_static()))) { \
 			return; \
 		} \
 \
 		static BinaryMutex __init_mutex; \
 		MutexLock lock(__init_mutex); \
-		if (initialized) { \
+		if (ClassDB::class_exists(get_class_static())) { \
 			return; \
 		} \
 		m_inherits::initialize_class(); \
@@ -309,7 +306,6 @@ public: \
 		if (m_class::_get_bind_compatibility_methods() != m_inherits::_get_bind_compatibility_methods()) { \
 			_bind_compatibility_methods(); \
 		} \
-		initialized = true; \
 	} \
 \
 protected: \
@@ -454,19 +450,17 @@ private:
 
 	static GDType &get_gdtype_static_mutable() {
 		static GDType *gdtype = nullptr;
-		static bool initialized = false;
-		if (likely(initialized)) {
+		if (likely(gdtype != nullptr)) {
 			return *gdtype;
 		}
 
 		static BinaryMutex __init_mutex;
 		MutexLock lock(__init_mutex);
-		if (initialized) {
+		if (gdtype != nullptr) {
 			return *gdtype;
 		}
 		gdtype = memnew(GDType(nullptr, StringName("Object")));
 		autorelease_gdtype(&gdtype);
-		initialized = true;
 		return *gdtype;
 	}
 
