@@ -65,7 +65,7 @@ final class NRGHomeViewController: UITableViewController {
 		navigationItem.rightBarButtonItem = UIBarButtonItem(
 			barButtonSystemItem: .add, target: self, action: #selector(createTapped))
 		// Xogot-style hero header (NRG branding).
-		let hero = UIView(frame: CGRect(x: 0, y: 0, width: view.bounds.width, height: 220))
+		let hero = UIView(frame: CGRect(x: 0, y: 0, width: view.bounds.width, height: 280))
 		hero.backgroundColor = UIColor(red: 0.10, green: 0.11, blue: 0.16, alpha: 1)
 		let heroTitle = UILabel()
 		heroTitle.text = "NRG Engine"
@@ -79,7 +79,10 @@ final class NRGHomeViewController: UITableViewController {
 		createBtn.backgroundColor = UIColor(red: 0.25, green: 0.55, blue: 1.0, alpha: 1)
 		createBtn.layer.cornerRadius = 24
 		createBtn.addTarget(self, action: #selector(createTapped), for: .touchUpInside)
-		let heroStack = UIStackView(arrangedSubviews: [heroTitle, createBtn])
+		let tabs = UISegmentedControl(items: ["Projects", "Learning Center", "About"])
+		tabs.selectedSegmentIndex = 0
+		tabs.selectedSegmentTintColor = UIColor(red: 0.25, green: 0.55, blue: 1.0, alpha: 1)
+		let heroStack = UIStackView(arrangedSubviews: [heroTitle, createBtn, tabs])
 		heroStack.axis = .vertical
 		heroStack.spacing = 18
 		heroStack.alignment = .center
