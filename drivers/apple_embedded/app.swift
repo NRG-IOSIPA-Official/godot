@@ -56,16 +56,7 @@ final class NRGHomeViewController: UITableViewController {
 		FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
 			.appendingPathComponent("Projects")
 	}
-	override func viewDidLayoutSubviews() {
-		super.viewDidLayoutSubviews()
-		let screen = UIScreen.main.bounds
-		let w = max(screen.width, screen.height)
-		let h = min(screen.width, screen.height)
-		if view.bounds.size != CGSize(width: w, height: h) {
-			view.frame = CGRect(x: 0, y: 0, width: w, height: h)
-		}
-		navigationController?.view.frame = view.frame
-	}
+
 	override func viewDidLoad() {
 		super.viewDidLoad()
 		title = "NRG Engine"
