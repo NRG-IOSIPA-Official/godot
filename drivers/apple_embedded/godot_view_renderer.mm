@@ -137,9 +137,9 @@ extern bool apple_embedded_relaunch(const List<String> &p_args);
 	// NRG Engine: keep the Godot window matched to the view bounds
 	// during startup/rotation so the UI fills the screen sharply.
 	{
-		static int nrg_resize_frames = 0;
-		if (nrg_resize_frames < 180) {
-			nrg_resize_frames++;
+		static CGSize nrg_last_bounds = CGSizeZero;
+		if (!CGSizeEqualToSize(nrg_last_bounds, view.bounds.size)) {
+			nrg_last_bounds = view.bounds.size;
 			DisplayServerAppleEmbedded::get_singleton()->resize_window(view.bounds.size);
 		}
 	}
