@@ -39,6 +39,9 @@
 #include "modules/modules_enabled.gen.h"
 
 #include <objc/message.h>
+#include <objc/runtime.h>
+
+#include <cstdio>
 #include <os/log.h>
 #include <os/signpost.h>
 
@@ -487,6 +490,28 @@ public:
 
 RenderingContextDriver::SurfaceID RenderingContextDriverMetal::surface_create(const void *p_platform_data) {
 	const WindowPlatformData *wpd = (const WindowPlatformData *)(p_platform_data);
+
+	// NRG Engine relaunch guard: the persistent iOS view may still hold
+	// an OpenGL layer when a Metal session starts (Project Manager ->
+	// Mobile editor). Sending CAMetalLayer selectors to it aborts the
+	// app, so validate the layer class and fail gracefully instead.
+	{
+		bool is_metal_layer = false;
+		if (wpd && wpd->layer) {
+			Class metal_layer_class = objc_getClass("CAMetalLayer");
+			for (Class cls = object_getClass((id)wpd->layer); cls; cls = class_getSuperclass(cls)) {
+				if (cls == metal_layer_class) {
+					is_metal_layer = true;
+					break;
+				}
+			}
+		}
+		fprintf(stderr, "NRG: Metal surface_create layerClass=%s isMetalLayer=%d\n", (wpd && wpd->layer) ? object_getClassName((id)wpd->layer) : "(null)", is_metal_layer ? 1 : 0);
+		fflush(stderr);
+		if (!is_metal_layer) {
+			return SurfaceID();
+		}
+	}
 
 	Surface *surface = nullptr;
 #if TARGET_OS_VISION

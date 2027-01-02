@@ -46,8 +46,32 @@ GODOT_CLANG_WARNING_POP
 @implementation GDTViewIOS
 
 - (CALayer<GDTDisplayLayer> *)initializeRenderingForDriver:(NSString *)driverName {
+	// NRG Engine single-process relaunch: the view persists across
+	// Project Manager <-> Editor <-> Play, but the rendering driver can
+	// change between sessions (PM is OpenGL/Compatibility, a Mobile
+	// project editor is Metal). Reusing a layer of the wrong class
+	// crashes (e.g. Metal surface_create sending
+	// setAllowsNextDrawableTimeout: to a GDTOpenGLLayer), so swap the
+	// layer whenever its class does not match the requested driver.
+	BOOL wants_metal = [driverName isEqualToString:@"vulkan"] || [driverName isEqualToString:@"metal"];
 	if (self.renderingLayer) {
-		return self.renderingLayer;
+		BOOL is_metal = [self.renderingLayer isKindOfClass:[CAMetalLayer class]];
+		NSLog(@"NRG: initializeRenderingForDriver=%@ existingLayer=%@ wantsMetal=%d", driverName, NSStringFromClass([self.renderingLayer class]), wants_metal);
+		if (is_metal == wants_metal) {
+#if defined(GLES3_ENABLED)
+			if (!wants_metal) {
+				// Rebind the framebuffer / system_fbo for the new
+				// GLES session after cleanup tore the old one down.
+				[self.renderingLayer layoutDisplayLayer];
+			}
+#endif
+			return self.renderingLayer;
+		}
+		NSLog(@"NRG: swapping rendering layer %@ -> %@", NSStringFromClass([self.renderingLayer class]), wants_metal ? @"GDTMetalLayer" : @"GDTOpenGLLayer");
+		[self.renderingLayer removeFromSuperlayer];
+		self.renderingLayer = nil;
+	} else {
+		NSLog(@"NRG: initializeRenderingForDriver=%@ existingLayer=(none) wantsMetal=%d", driverName, wants_metal);
 	}
 
 	CALayer<GDTDisplayLayer> *layer;

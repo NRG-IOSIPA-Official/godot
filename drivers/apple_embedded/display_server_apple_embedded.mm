@@ -99,6 +99,15 @@ DisplayServerAppleEmbedded::DisplayServerAppleEmbedded(const String &p_rendering
 	if (rendering_driver == "metal") {
 		if (@available(iOS 14.0, *)) {
 			layer = [GDTAppDelegateService.viewController.godotView initializeRenderingForDriver:@"metal"];
+			NSLog(@"NRG: DisplayServer driver=metal method=%s layer=%@", OS::get_singleton()->get_current_rendering_method().utf8().get_data(), layer ? NSStringFromClass([layer class]) : @"(null)");
+			if (!layer || ![layer isKindOfClass:[CAMetalLayer class]]) {
+				// NRG Engine relaunch guard: never hand a non-Metal
+				// layer to the Metal driver (unrecognized-selector
+				// abort); fail setup gracefully instead.
+				NSLog(@"NRG: Metal layer class mismatch, aborting DisplayServer creation");
+				r_error = ERR_UNAVAILABLE;
+				return;
+			}
 			wpd.metal.layer = (__bridge CA::MetalLayer *)layer;
 			rendering_context = memnew(RenderingContextDriverMetal);
 		} else {
@@ -164,6 +173,14 @@ DisplayServerAppleEmbedded::DisplayServerAppleEmbedded(const String &p_rendering
 #if defined(GLES3_ENABLED)
 	if (rendering_driver == "opengl3") {
 		CALayer *layer = [GDTAppDelegateService.viewController.godotView initializeRenderingForDriver:@"opengl3"];
+		NSLog(@"NRG: DisplayServer driver=opengl3 method=%s layer=%@", OS::get_singleton()->get_current_rendering_method().utf8().get_data(), layer ? NSStringFromClass([layer class]) : @"(null)");
+		if (layer && [layer isKindOfClass:[CAMetalLayer class]]) {
+			// NRG Engine relaunch guard: a leftover Metal layer must
+			// not be used as the OpenGL drawable.
+			NSLog(@"NRG: OpenGL layer class mismatch, aborting DisplayServer creation");
+			r_error = ERR_UNAVAILABLE;
+			return;
+		}
 
 		if (!layer) {
 			ERR_FAIL_MSG("Failed to create iOS OpenGLES rendering layer.");
