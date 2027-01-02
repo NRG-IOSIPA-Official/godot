@@ -1455,6 +1455,9 @@ fail:
 	// NRG Engine: container UUID changes on reinstall, so always
 	// point the default project path at the current Documents/Projects.
 	singleton->set_setting("filesystem/directories/default_project_path", OS::get_singleton()->get_system_dir(OS::SYSTEM_DIR_DOCUMENTS).path_join("Projects"));
+	singleton->set_setting("interface/touchscreen/touch_actions_panel", 2);
+	singleton->set_setting("interface/touchscreen/enable_touch_optimizations", true);
+	singleton->set_setting("interface/touchscreen/enable_pan_and_scale_gestures", true);
 #endif
 	singleton->init_shortcuts();
 	singleton->setup_language(true);
