@@ -683,7 +683,14 @@ void EditorSettings::_load_defaults(Ref<ConfigFile> p_extra_config) {
 
 	// Directories
 	EDITOR_SETTING(Variant::STRING, PROPERTY_HINT_GLOBAL_DIR, "filesystem/directories/autoscan_project_path", "", "")
+#ifdef APPLE_EMBEDDED_ENABLED
+	// NRG Engine: projects live in Documents/Projects (Files app
+	// visible); HOME on iOS is the app container root, not writable
+	// for project creation.
+	const String fs_dir_default_project_path = OS::get_singleton()->get_system_dir(OS::SYSTEM_DIR_DOCUMENTS).path_join("Projects");
+#else
 	const String fs_dir_default_project_path = OS::get_singleton()->has_environment("HOME") ? OS::get_singleton()->get_environment("HOME") : OS::get_singleton()->get_system_dir(OS::SYSTEM_DIR_DOCUMENTS);
+#endif
 	EDITOR_SETTING_BASIC(Variant::STRING, PROPERTY_HINT_GLOBAL_DIR, "filesystem/directories/default_project_path", fs_dir_default_project_path, "")
 
 	// On save
@@ -1483,6 +1490,11 @@ void EditorSettings::create() {
 		singleton->_handle_setting_compatibility();
 #endif
 
+#ifdef APPLE_EMBEDDED_ENABLED
+	// NRG Engine: container UUID changes on reinstall, so always
+	// point the default project path at current Documents/Projects.
+	singleton->set_setting("filesystem/directories/default_project_path", OS::get_singleton()->get_system_dir(OS::SYSTEM_DIR_DOCUMENTS).path_join("Projects"));
+#endif
 		return;
 	}
 
@@ -1502,6 +1514,11 @@ fail:
 	singleton->set_path(config_file_path, true);
 	singleton->save_changed_setting = true;
 	singleton->_load_defaults(extra_config);
+#ifdef APPLE_EMBEDDED_ENABLED
+	// NRG Engine: container UUID changes on reinstall, so always
+	// point the default project path at current Documents/Projects.
+	singleton->set_setting("filesystem/directories/default_project_path", OS::get_singleton()->get_system_dir(OS::SYSTEM_DIR_DOCUMENTS).path_join("Projects"));
+#endif
 	singleton->init_shortcuts();
 	singleton->setup_language(true);
 	singleton->setup_network();

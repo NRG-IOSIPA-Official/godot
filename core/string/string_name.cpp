@@ -58,7 +58,11 @@ PagedAllocator<StringName::_Data> StringName::Table::allocator;
 bool StringName::Table::configured = false;
 
 void StringName::setup() {
-	ERR_FAIL_COND(Table::configured);
+	// NRG Engine: keep the table alive across in-process relaunch;
+	// function-local static SNAME()s hold _Data pointers into it.
+	if (Table::configured) {
+		return;
+	}
 	for (uint32_t i = 0; i < Table::TABLE_LEN; i++) {
 		Table::table[i] = nullptr;
 	}
@@ -66,6 +70,8 @@ void StringName::setup() {
 }
 
 void StringName::cleanup() {
+	// NRG Engine: no-op, see setup(). Table lives for the process.
+	return;
 	MutexLock lock(Table::mutex);
 
 #ifdef DEBUG_ENABLED

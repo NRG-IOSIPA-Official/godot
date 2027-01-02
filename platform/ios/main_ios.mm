@@ -38,10 +38,48 @@
 #import <UIKit/UIKit.h>
 
 #include <cstdio>
+#include <csignal>
+#include <execinfo.h>
+#include <unistd.h>
 
 static OS_IOS *os = nullptr;
 
+// NRG Engine: minimal crash diagnostics to stderr (captured to
+// Documents/nrg-engine.log below) so relaunch failures are visible
+// from the Files app.
+static void nrg_signal_handler(int sig) {
+	fprintf(stderr, "NRG: SIGNAL %d\n", sig);
+	void *frames[64];
+	int n = backtrace(frames, 64);
+	backtrace_symbols_fd(frames, n, STDERR_FILENO);
+	fflush(stderr);
+	_exit(128 + sig);
+}
+
 int apple_embedded_main(int argc, char **argv) {
+	// NRG Engine: capture stdout/stderr to Documents/nrg-engine.log
+	// and ensure Documents/Projects exists for the Project Manager.
+	{
+		NSArray *paths = NSSearchPathForDirectoriesInDomains(NSDocumentDirectory, NSUserDomainMask, YES);
+		if (paths.firstObject) {
+			NSString *projects_dir = [paths.firstObject stringByAppendingPathComponent:@"Projects"];
+			[[NSFileManager defaultManager] createDirectoryAtPath:projects_dir withIntermediateDirectories:YES attributes:nil error:nil];
+			NSString *log_path = [paths.firstObject stringByAppendingPathComponent:@"nrg-engine.log"];
+			FILE *log_file = fopen([log_path UTF8String], "a");
+			if (log_file) {
+				dup2(fileno(log_file), STDOUT_FILENO);
+				dup2(fileno(log_file), STDERR_FILENO);
+				setvbuf(stdout, nullptr, _IOLBF, 0);
+				setvbuf(stderr, nullptr, _IOLBF, 0);
+				fprintf(stderr, "NRG Engine: apple_embedded_main start\n");
+				signal(SIGSEGV, nrg_signal_handler);
+				signal(SIGABRT, nrg_signal_handler);
+				signal(SIGBUS, nrg_signal_handler);
+				signal(SIGILL, nrg_signal_handler);
+				fflush(stderr);
+			}
+		}
+	}
 #if defined(VULKAN_ENABLED)
 	//MoltenVK - enable full component swizzling support
 	setenv("MVK_CONFIG_FULL_IMAGE_VIEW_SWIZZLE", "1", 1);
@@ -77,4 +115,40 @@ void apple_embedded_finish() {
 	Main::cleanup();
 	godot_cleanup_profiler();
 	delete os;
+}
+
+// NRG Engine: tear the current Godot instance down and set it up again
+// in the same process with new arguments (Project Manager <-> Editor,
+// Play, restart). Returns false if setup fails; the caller then keeps
+// the app alive on a dead view rather than crashing, and the user can
+// force-quit. The OS object and the UIKit view/layer persist.
+bool apple_embedded_relaunch(const List<String> &p_args) {
+	// Capture before cleanup() clears it.
+	String exec_path = OS::get_singleton()->get_executable_path();
+	Main::cleanup();
+
+	// Build a C argv: argv[0] is the executable path placeholder.
+	if (exec_path.is_empty()) {
+		exec_path = "NRG Engine";
+	}
+	Vector<CharString> storage;
+	storage.push_back(exec_path.utf8());
+	for (const String &arg : p_args) {
+		storage.push_back(arg.utf8());
+	}
+	Vector<char *> argv;
+	for (int i = 0; i < storage.size(); i++) {
+		argv.push_back((char *)storage[i].get_data());
+	}
+	argv.push_back(nullptr);
+
+	Error err = Main::setup(argv[0], storage.size() - 1, argv.ptrw() + 1, false);
+	if (err != OK) {
+		ERR_PRINT("NRG Engine: relaunch setup failed.");
+		return false;
+	}
+	os->initialize_modules();
+	Main::setup2();
+	os->start();
+	return true;
 }

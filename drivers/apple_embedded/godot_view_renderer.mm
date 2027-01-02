@@ -30,6 +30,11 @@
 
 #import "godot_view_renderer.h"
 
+#include "core/string/ustring.h"
+#include "core/templates/list.h"
+
+extern bool apple_embedded_relaunch(const List<String> &p_args);
+
 #include "core/config/project_settings.h"
 #include "core/os/keyboard.h"
 #include "core/os/os.h"
@@ -48,10 +53,20 @@
 
 - (void)renderOnView:(UIView *)view {
 	safeDispatchSyncToMain(^{
-		if (!OS_AppleEmbedded::get_singleton()) {
+		OS_AppleEmbedded *os = OS_AppleEmbedded::get_singleton();
+		if (!os) {
 			return;
 		}
-		OS_AppleEmbedded::get_singleton()->iterate();
+		bool exit_requested = os->iterate();
+		if (exit_requested) {
+			// NRG Engine single-process relaunch: pending create_instance
+			// arguments win; otherwise, if a Play session just ended,
+			// return to the editor. A plain quit with neither stays quit.
+			List<String> args;
+			if (os->nrg_take_pending_relaunch(args) || os->nrg_take_return_args(args)) {
+				apple_embedded_relaunch(args);
+			}
+		}
 	});
 }
 

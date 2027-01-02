@@ -30,6 +30,8 @@
 
 #include "main.h"
 
+#include <cstdio>
+
 #include "core/config/engine.h"
 #include "core/config/project_settings.h"
 #include "core/core_globals.h"
@@ -1105,7 +1107,7 @@ Error Main::setup(const char *execpath, int argc, char *argv[], bool p_second_ph
 #ifdef MINIZIP_ENABLED
 
 	//XXX: always get_singleton() == 0x0
-	zip_packed_data = ZipArchive::get_singleton();
+	zip_packed_data = memnew(ZipArchive); // NRG relaunch: singleton may be stale after cleanup.
 	//TODO: remove this temporary fix
 	if (!zip_packed_data) {
 		zip_packed_data = memnew(ZipArchive);
@@ -3046,6 +3048,7 @@ Error Main::setup(const char *execpath, int argc, char *argv[], bool p_second_ph
 	return OK;
 
 error:
+	fprintf(stderr, "NRG: Main::setup error path\n");
 
 	text_driver = "";
 	display_driver = "";
