@@ -35,6 +35,8 @@
 #include "core/config/project_settings.h"
 #include "core/os/keyboard.h"
 #include "core/string/ustring.h"
+#include "core/input/input.h"
+#include "core/input/input_event.h"
 #import "drivers/apple_embedded/display_layer_apple_embedded.h"
 #import "drivers/apple_embedded/display_server_apple_embedded.h"
 #import "drivers/apple_embedded/godot_view_renderer.h"
@@ -392,6 +394,34 @@ static const float earth_gravity = 9.80665;
 }
 
 - (void)touchesMoved:(NSSet *)touches withEvent:(UIEvent *)event {
+	// NRG: two-finger drag = orbit (middle mouse), pinch = zoom (wheel).
+	if (event.allTouches.count == 2 && Input::get_singleton()) {
+		NSArray *all = event.allTouches.allObjects;
+		CGPoint a = [all[0] locationInView:self];
+		CGPoint b = [all[1] locationInView:self];
+		CGPoint pa = [all[0] previousLocationInView:self];
+		CGPoint pb = [all[1] previousLocationInView:self];
+		CGFloat scale = self.contentScaleFactor;
+		Ref<InputEventMouseMotion> motion;
+		motion.instantiate();
+		motion->set_position(Vector2((a.x + b.x) / 2 * scale, (a.y + b.y) / 2 * scale));
+		motion->set_relative(Vector2(((a.x - pa.x) + (b.x - pb.x)) / 2 * scale,
+				((a.y - pa.y) + (b.y - pb.y)) / 2 * scale));
+		motion->set_button_mask(BitField<MouseButtonMask>(MouseButtonMask::MIDDLE));
+		Input::get_singleton()->parse_input_event(motion);
+		CGFloat dist = hypot(a.x - b.x, a.y - b.y);
+		CGFloat prev = hypot(pa.x - pb.x, pa.y - pb.y);
+		if (fabs(dist - prev) > 2) {
+			Ref<InputEventMouseButton> wheel;
+			wheel.instantiate();
+			wheel->set_position(motion->get_position());
+			wheel->set_button_index(dist > prev ? MouseButton::WHEEL_UP : MouseButton::WHEEL_DOWN);
+			wheel->set_pressed(true);
+			wheel->set_factor(fabs(dist - prev) / 10.0);
+			Input::get_singleton()->parse_input_event(wheel);
+		}
+		return;
+	}
 	for (UITouch *touch in touches) {
 		int tid = [self getTouchIDForTouch:touch];
 		ERR_FAIL_COND(tid == -1);
