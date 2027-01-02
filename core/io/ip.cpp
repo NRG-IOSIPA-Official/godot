@@ -346,6 +346,10 @@ IP::IP() {
 }
 
 IP::~IP() {
+	// NRG Engine: clear singleton so single-process relaunch can recreate IP.
+	if (singleton == this) {
+		singleton = nullptr;
+	}
 	resolver->thread_abort.set();
 	resolver->sem.post();
 	resolver->thread.wait_to_finish();

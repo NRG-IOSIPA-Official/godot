@@ -30,6 +30,8 @@
 
 #include "rendering_server_default.h"
 
+#include <cstdio>
+
 #include "core/object/callable_mp.h"
 #include "core/os/os.h"
 #include "core/profiling/profiling.h"
@@ -238,6 +240,7 @@ bool RenderingServerDefault::has_changed() const {
 }
 
 void RenderingServerDefault::_init() {
+	fprintf(stderr, "NRG: RenderingServer _init start\n");
 	RSG::threaded = create_thread;
 
 	RSG::canvas = memnew(RendererCanvasCull);
@@ -260,6 +263,7 @@ void RenderingServerDefault::_init() {
 }
 
 void RenderingServerDefault::_finish() {
+	fprintf(stderr, "NRG: RenderingServer _finish start\n");
 	if (test_cube.is_valid()) {
 		free_rid(test_cube);
 	}
@@ -271,6 +275,23 @@ void RenderingServerDefault::_finish() {
 	memdelete(RSG::rasterizer);
 	memdelete(RSG::scene);
 	memdelete(RSG::camera_attributes);
+	// NRG Engine: null RSG globals so relaunch does not dereference freed
+	// utilities/storage via has_os_feature during compositor creation.
+	RSG::utilities = nullptr;
+	RSG::light_storage = nullptr;
+	RSG::material_storage = nullptr;
+	RSG::mesh_storage = nullptr;
+	RSG::particles_storage = nullptr;
+	RSG::texture_storage = nullptr;
+	RSG::gi = nullptr;
+	RSG::fog = nullptr;
+	RSG::camera_attributes = nullptr;
+	RSG::canvas_render = nullptr;
+	RSG::rasterizer = nullptr;
+	RSG::canvas = nullptr;
+	RSG::viewport = nullptr;
+	RSG::scene = nullptr;
+	fprintf(stderr, "NRG: RenderingServer _finish ok\n");
 }
 
 void RenderingServerDefault::init() {

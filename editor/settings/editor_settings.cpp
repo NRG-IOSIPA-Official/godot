@@ -30,6 +30,8 @@
 
 #include "editor_settings.h"
 
+#include <cstdio>
+
 #include "core/config/engine.h"
 #include "core/config/project_settings.h"
 #include "core/input/input_event.h"
@@ -1435,6 +1437,7 @@ String EditorSettings::get_newest_settings_path() {
 }
 
 void EditorSettings::create() {
+	fprintf(stderr, "NRG: EditorSettings create start\n");
 	// IMPORTANT: create() *must* create a valid EditorSettings singleton,
 	// as the rest of the engine code will assume it. As such, it should never
 	// return (incl. via ERR_FAIL) without initializing the singleton member.
@@ -1557,8 +1560,13 @@ void EditorSettings::setup_language(bool p_initial_setup) {
 }
 
 void EditorSettings::setup_network() {
+	fprintf(stderr, "NRG: EditorSettings setup_network start\n");
 	List<IPAddress> local_ip;
-	IP::get_singleton()->get_local_addresses(&local_ip);
+	if (IP::get_singleton()) {
+		IP::get_singleton()->get_local_addresses(&local_ip);
+	} else {
+		fprintf(stderr, "NRG: EditorSettings setup_network IP singleton null\n");
+	}
 	String hint;
 	String current = has_setting("network/debug/remote_host") ? get("network/debug/remote_host") : "";
 	String selected = "127.0.0.1";

@@ -30,6 +30,8 @@
 
 #include "editor_node.h"
 
+#include <cstdio>
+
 #include "core/config/engine.h"
 #include "core/config/project_settings.h"
 #include "core/extension/gdextension_manager.h"
@@ -8562,6 +8564,7 @@ HashMap<String, Variant> EditorNode::get_initial_settings() {
 }
 
 EditorNode::EditorNode() {
+	fprintf(stderr, "NRG: EditorNode ctor start\n");
 	DEV_ASSERT(!singleton);
 	singleton = this;
 
@@ -9911,6 +9914,7 @@ EditorNode::EditorNode() {
 	}
 
 	_update_layouts_menu();
+	fprintf(stderr, "NRG: EditorNode ctor ok\n");
 }
 
 EditorNode::~EditorNode() {
