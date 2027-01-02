@@ -443,6 +443,13 @@ static const float earth_gravity = 9.80665;
 }
 
 - (void)touchesEnded:(NSSet *)touches withEvent:(UIEvent *)event {
+	if (Input::get_singleton()) {
+		Ref<InputEventMouseButton> release;
+		release.instantiate();
+		release->set_button_index(MouseButton::MIDDLE);
+		release->set_pressed(false);
+		Input::get_singleton()->parse_input_event(release);
+	}
 	for (UITouch *touch in touches) {
 		int tid = [self getTouchIDForTouch:touch];
 		ERR_FAIL_COND(tid == -1);
