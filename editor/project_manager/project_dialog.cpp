@@ -1117,7 +1117,11 @@ ProjectDialog::ProjectDialog() {
 	Container *rvb = memnew(VBoxContainer);
 	rshc->add_child(rvb);
 
+	#ifdef APPLE_EMBEDDED_ENABLED
+	String default_renderer_type = "gl_compatibility";
+#else
 	String default_renderer_type = "forward_plus";
+#endif
 	if (EditorSettings::get_singleton()->has_setting("project_manager/default_renderer")) {
 		default_renderer_type = EditorSettings::get_singleton()->get_setting("project_manager/default_renderer");
 	}
