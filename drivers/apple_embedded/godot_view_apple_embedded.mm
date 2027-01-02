@@ -395,7 +395,16 @@ static const float earth_gravity = 9.80665;
 
 - (void)touchesMoved:(NSSet *)touches withEvent:(UIEvent *)event {
 	// NRG: two-finger drag = orbit (middle mouse), pinch = zoom (wheel).
-	if (event.allTouches.count == 2 && Input::get_singleton()) {
+	CGPoint nrg_center = CGPointMake(([[event.allTouches.allObjects firstObject] locationInView:self].x +
+			[[event.allTouches.allObjects lastObject] locationInView:self].x) / 2,
+			([[event.allTouches.allObjects firstObject] locationInView:self].y +
+			[[event.allTouches.allObjects lastObject] locationInView:self].y) / 2);
+	// NRG: orbit/zoom only inside the 3D viewport area, not whole screen.
+	BOOL nrg_in_viewport = nrg_center.x > self.bounds.size.width * 0.23 &&
+			nrg_center.x < self.bounds.size.width * 0.81 &&
+			nrg_center.y > self.bounds.size.height * 0.13 &&
+			nrg_center.y < self.bounds.size.height * 0.94;
+	if (event.allTouches.count == 2 && nrg_in_viewport && Input::get_singleton()) {
 		NSArray *all = event.allTouches.allObjects;
 		CGPoint a = [all[0] locationInView:self];
 		CGPoint b = [all[1] locationInView:self];
