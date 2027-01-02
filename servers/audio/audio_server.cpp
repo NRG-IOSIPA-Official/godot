@@ -1487,9 +1487,11 @@ void AudioServer::finish() {
 	// early (before unregistering editor/scene types) so the CoreAudio
 	// render thread cannot mix into freed resources during cleanup;
 	// PM uses the Dummy driver, which is why only Editor->Game crashed.
-	fprintf(stderr, "NRG: AudioServer finish start buses=%d\n", buses.size());
+	fprintf(stderr, "NRG: AudioServer finish start buses=%d drivers=%d\n", buses.size(), AudioDriverManager::get_driver_count());
 	for (int i = 0; i < AudioDriverManager::get_driver_count(); i++) {
+		fprintf(stderr, "NRG: AudioServer driver finish start %s\n", AudioDriverManager::get_driver(i)->get_name());
 		AudioDriverManager::get_driver(i)->finish();
+		fprintf(stderr, "NRG: AudioServer driver finish ok %s\n", AudioDriverManager::get_driver(i)->get_name());
 	}
 	fprintf(stderr, "NRG: AudioServer drivers finished\n");
 

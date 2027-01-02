@@ -37,7 +37,10 @@ AudioDriverDummy *AudioDriverDummy::singleton = nullptr;
 Error AudioDriverDummy::init() {
 	active.clear();
 	exit_thread.clear();
-	samples_in = nullptr;
+	if (samples_in) {
+		memdelete_arr(samples_in);
+		samples_in = nullptr;
+	}
 
 	if (mix_rate == -1) {
 		mix_rate = _get_configured_mix_rate();
@@ -133,6 +136,11 @@ void AudioDriverDummy::mix_audio(int p_frames, int32_t *p_buffer) {
 }
 
 void AudioDriverDummy::finish() {
+	// NRG relaunch: AudioServer::finish() finishes every registered
+	// driver, including Dummy when CoreAudio is the selected driver.
+	// PM runs Dummy and frees samples_in; without nulling it, the
+	// Editor->Game cleanup double-frees the stale pointer (malloc abort).
+	active.clear();
 	if (use_threads) {
 		exit_thread.set();
 		if (thread.is_started()) {
@@ -142,6 +150,7 @@ void AudioDriverDummy::finish() {
 
 	if (samples_in) {
 		memdelete_arr(samples_in);
+		samples_in = nullptr;
 	}
 }
 

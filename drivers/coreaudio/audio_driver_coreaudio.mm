@@ -381,27 +381,29 @@ bool AudioDriverCoreAudio::try_lock() {
 }
 
 void AudioDriverCoreAudio::finish() {
+	// NRG relaunch: silence the render callback first, then stop the
+	// unit before uninitializing/disposing it, all under the driver
+	// mutex so no callback can mix while teardown runs.
+	active = false;
 	finish_input_device();
 
 	if (audio_unit) {
 		OSStatus result;
 
 		lock();
+		fprintf(stderr, "NRG: CoreAudio finish locked, stopping unit\n");
+
+		result = AudioOutputUnitStop(audio_unit);
+		if (result != noErr) {
+			ERR_PRINT("AudioOutputUnitStop failed");
+		}
+		fprintf(stderr, "NRG: CoreAudio unit stopped\n");
 
 		AURenderCallbackStruct callback;
 		memset(&callback, 0, sizeof(AURenderCallbackStruct));
 		result = AudioUnitSetProperty(audio_unit, kAudioUnitProperty_SetRenderCallback, kAudioUnitScope_Input, kOutputBus, &callback, sizeof(callback));
 		if (result != noErr) {
 			ERR_PRINT("AudioUnitSetProperty failed");
-		}
-
-		if (active) {
-			result = AudioOutputUnitStop(audio_unit);
-			if (result != noErr) {
-				ERR_PRINT("AudioOutputUnitStop failed");
-			}
-
-			active = false;
 		}
 
 		result = AudioUnitUninitialize(audio_unit);
@@ -427,6 +429,7 @@ void AudioDriverCoreAudio::finish() {
 		}
 
 		audio_unit = nullptr;
+		fprintf(stderr, "NRG: CoreAudio unit disposed\n");
 		unlock();
 	}
 }
