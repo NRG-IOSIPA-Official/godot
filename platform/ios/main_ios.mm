@@ -123,7 +123,16 @@ void apple_embedded_finish() {
 // the app alive on a dead view rather than crashing, and the user can
 // force-quit. The OS object and the UIKit view/layer persist.
 bool apple_embedded_relaunch(const List<String> &p_args) {
-	fprintf(stderr, "NRG: relaunch start args=%d\n", p_args.size());
+	// NRG relaunch: classify target for diagnostics.
+	const char *nrg_target = "game";
+	for (const String &arg : p_args) {
+		if (arg == "--editor") {
+			nrg_target = "editor";
+		} else if (arg == "--project-manager") {
+			nrg_target = "project_manager";
+		}
+	}
+	fprintf(stderr, "NRG: relaunch start target=%s args=%d\n", nrg_target, p_args.size());
 	for (const String &arg : p_args) {
 		fprintf(stderr, "NRG: relaunch arg: %s\n", arg.utf8().get_data());
 	}

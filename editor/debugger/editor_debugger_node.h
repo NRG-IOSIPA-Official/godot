@@ -133,6 +133,7 @@ private:
 	friend class DebugAdapterParser;
 	static EditorDebuggerNode *singleton;
 	EditorDebuggerNode();
+	~EditorDebuggerNode(); // NRG relaunch: null singleton.
 
 protected:
 	void _debugger_stopped(int p_id);

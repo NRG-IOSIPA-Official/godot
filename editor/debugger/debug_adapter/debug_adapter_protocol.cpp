@@ -1251,9 +1251,15 @@ DebugAdapterProtocol::DebugAdapterProtocol() {
 
 	reset_ids();
 
-	EditorRunBar::get_singleton()->get_pause_button()->connect(SceneStringName(pressed), callable_mp(this, &DebugAdapterProtocol::on_debug_paused));
+	// NRG relaunch: singletons may be absent/stale on re-entry; guard.
+	if (EditorRunBar::get_singleton() && EditorRunBar::get_singleton()->get_pause_button()) {
+		EditorRunBar::get_singleton()->get_pause_button()->connect(SceneStringName(pressed), callable_mp(this, &DebugAdapterProtocol::on_debug_paused));
+	}
 
 	EditorDebuggerNode *debugger_node = EditorDebuggerNode::get_singleton();
+	if (!debugger_node || !debugger_node->get_default_debugger()) {
+		return;
+	}
 	debugger_node->connect("breakpoint_toggled", callable_mp(this, &DebugAdapterProtocol::on_debug_breakpoint_toggled));
 
 	debugger_node->get_default_debugger()->connect("stopped", callable_mp(this, &DebugAdapterProtocol::on_debug_stopped));
@@ -1267,4 +1273,7 @@ DebugAdapterProtocol::DebugAdapterProtocol() {
 
 DebugAdapterProtocol::~DebugAdapterProtocol() {
 	memdelete(parser);
+	if (singleton == this) {
+		singleton = nullptr; // NRG relaunch: avoid stale singleton.
+	}
 }

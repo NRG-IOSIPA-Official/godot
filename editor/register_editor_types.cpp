@@ -30,6 +30,8 @@
 
 #include "register_editor_types.h"
 
+#include <cstdio> // NRG relaunch markers.
+
 #include "core/config/engine.h"
 #include "core/io/resource_loader.h"
 #include "core/io/resource_saver.h"
@@ -336,6 +338,8 @@ void register_editor_types() {
 }
 
 void unregister_editor_types() {
+	fprintf(stderr, "NRG: unregister_editor_types start\n");
+	fflush(stderr);
 	OS::get_singleton()->benchmark_begin_measure("Editor", "Unregister Types");
 
 	Texture3DEditor::finish_shaders();
@@ -352,4 +356,6 @@ void unregister_editor_types() {
 	EditorStringNames::free();
 
 	OS::get_singleton()->benchmark_end_measure("Editor", "Unregister Types");
+	fprintf(stderr, "NRG: unregister_editor_types ok\n");
+	fflush(stderr);
 }

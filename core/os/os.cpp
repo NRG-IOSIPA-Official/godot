@@ -784,6 +784,9 @@ void OS::benchmark_end_measure(const String &p_context, const String &p_what) {
 	uint64_t total = OS::get_singleton()->get_ticks_usec() - benchmark_marks_from[mark_key];
 	double total_f = double(total) / double(1000000);
 	benchmark_marks_final[mark_key] = total_f;
+	// NRG relaunch: allow the same measure to begin again in the
+	// next in-process instance (e.g. Editor:Unregister Types).
+	benchmark_marks_from.erase(mark_key);
 #endif
 }
 

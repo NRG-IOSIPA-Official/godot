@@ -66,6 +66,12 @@ void _for_all(TabContainer *p_node, const Func &p_func) {
 
 EditorDebuggerNode *EditorDebuggerNode::singleton = nullptr;
 
+EditorDebuggerNode::~EditorDebuggerNode() {
+	if (singleton == this) {
+		singleton = nullptr; // NRG relaunch: avoid stale singleton.
+	}
+}
+
 EditorDebuggerNode::EditorDebuggerNode() {
 	set_name(TTRC("Debugger"));
 	set_icon_name("Debug");

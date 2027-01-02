@@ -563,6 +563,12 @@ void EditorRunBar::_bind_methods() {
 	ADD_SIGNAL(MethodInfo("stop_pressed"));
 }
 
+EditorRunBar::~EditorRunBar() {
+	if (singleton == this) {
+		singleton = nullptr; // NRG relaunch: avoid stale singleton.
+	}
+}
+
 EditorRunBar::EditorRunBar() {
 	singleton = this;
 

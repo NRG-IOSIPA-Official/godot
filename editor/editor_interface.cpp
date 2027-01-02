@@ -982,12 +982,21 @@ void EditorInterface::_bind_methods() {
 }
 
 void EditorInterface::create() {
+	if (singleton) {
+		return; // NRG relaunch: already created.
+	}
 	memnew(EditorInterface);
 }
 
 void EditorInterface::free() {
-	ERR_FAIL_NULL(singleton);
+	if (!singleton) {
+		return; // NRG relaunch: already freed.
+	}
 	memdelete(singleton);
+	// NRG relaunch: without this, the next create() hits
+	// ERR_FAIL_COND(singleton != nullptr) and keeps the freed pointer,
+	// so the next free() double-deletes (Play crash).
+	singleton = nullptr;
 }
 
 EditorInterface::EditorInterface() {
