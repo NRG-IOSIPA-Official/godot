@@ -45,7 +45,7 @@
 #include "servers/display/display_server.h"
 
 void QuickSettingsDialog::_fetch_setting_values() {
-#ifndef ANDROID_ENABLED
+#if !defined(ANDROID_ENABLED) && !defined(APPLE_EMBEDDED_ENABLED)
 	editor_languages.clear();
 #endif
 	editor_styles.clear();
@@ -61,7 +61,7 @@ void QuickSettingsDialog::_fetch_setting_values() {
 
 		for (const PropertyInfo &pi : editor_settings_properties) {
 			if (pi.name == "interface/editor/localization/editor_language") {
-#ifndef ANDROID_ENABLED
+#if !defined(ANDROID_ENABLED) && !defined(APPLE_EMBEDDED_ENABLED)
 				editor_languages = pi.hint_string.split(";", false);
 #endif
 			} else if (pi.name == "interface/theme/style") {
@@ -82,7 +82,7 @@ void QuickSettingsDialog::_fetch_setting_values() {
 }
 
 void QuickSettingsDialog::_update_current_values() {
-#ifndef ANDROID_ENABLED
+#if !defined(ANDROID_ENABLED) && !defined(APPLE_EMBEDDED_ENABLED)
 	// Language options.
 	{
 		const String current_lang = EDITOR_GET("interface/editor/localization/editor_language");
@@ -193,7 +193,7 @@ void QuickSettingsDialog::_add_setting_control(const String &p_text, Control *p_
 	container->add_child(p_control);
 }
 
-#ifndef ANDROID_ENABLED
+#if !defined(ANDROID_ENABLED) && !defined(APPLE_EMBEDDED_ENABLED)
 void QuickSettingsDialog::_language_selected(int p_id) {
 	const String selected_language = language_option_button->get_item_metadata(p_id);
 	_set_setting_value("interface/editor/localization/editor_language", selected_language);
@@ -274,7 +274,7 @@ void QuickSettingsDialog::_request_restart() {
 }
 
 void QuickSettingsDialog::update_size_limits(const Size2 &p_max_popup_size) {
-#ifndef ANDROID_ENABLED
+#if !defined(ANDROID_ENABLED) && !defined(APPLE_EMBEDDED_ENABLED)
 	language_option_button->get_popup()->set_max_size(p_max_popup_size);
 #endif
 }
@@ -318,7 +318,7 @@ QuickSettingsDialog::QuickSettingsDialog() {
 		settings_list = memnew(VBoxContainer);
 		settings_list_panel->add_child(settings_list);
 
-#ifndef ANDROID_ENABLED
+#if !defined(ANDROID_ENABLED) && !defined(APPLE_EMBEDDED_ENABLED)
 		// Language options.
 		{
 			language_option_button = memnew(OptionButton);

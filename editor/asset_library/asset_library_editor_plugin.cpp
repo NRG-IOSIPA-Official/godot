@@ -1055,7 +1055,7 @@ void EditorAssetLibrary::_notification(int p_what) {
 
 		case NOTIFICATION_VISIBILITY_CHANGED: {
 			if (is_visible()) {
-#ifndef ANDROID_ENABLED
+#if !defined(ANDROID_ENABLED) && !defined(APPLE_EMBEDDED_ENABLED)
 				// Focus the search box automatically when switching to the Templates tab (in the Project Manager)
 				// or switching to the AssetLib tab (in the editor).
 				// The Project Manager's project filter box is automatically focused in the project manager code.
@@ -1717,7 +1717,9 @@ void EditorAssetLibrary::_http_request_completed(int p_status, int p_code, const
 
 	switch (requested) {
 		case REQUESTING_CHECK: {
-			_api_request("tags/?featured_only=true", REQUESTING_TAGS, true);
+			if (!templates_only) {
+				_api_request("tags/?featured_only=true", REQUESTING_TAGS, true);
+			}
 			_api_request("licenses/", REQUESTING_LICENSES, true);
 
 			filter->set_editable(true);
@@ -1729,8 +1731,12 @@ void EditorAssetLibrary::_http_request_completed(int p_status, int p_code, const
 		case REQUESTING_TAGS: {
 			categories->clear();
 
-			categories->add_item(TTRC("All"));
-			categories->set_disabled(false);
+			if (templates_only) {
+				categories->add_item(TTRC("Template"));
+			} else {
+				categories->add_item(TTRC("All"));
+				categories->set_disabled(false);
+			}
 
 			Array arr = dt;
 			for (int i = arr.size() - 1; i >= 0; i--) {
@@ -2143,7 +2149,7 @@ EditorAssetLibrary::EditorAssetLibrary(bool p_templates_only) {
 	filter->set_h_size_flags(Control::SIZE_EXPAND_FILL);
 	filter->connect(SceneStringName(text_changed), callable_mp(filter_debounce_timer, &Timer::start).bind(-1).unbind(1));
 
-	if (!templates_only) {
+	if (!p_templates_only) {
 		search_hb->add_child(memnew(VSeparator));
 	}
 
@@ -2157,7 +2163,7 @@ EditorAssetLibrary::EditorAssetLibrary(bool p_templates_only) {
 	search_hb->add_child(plugins);
 	plugins->connect(SceneStringName(pressed), callable_mp(this, &EditorAssetLibrary::_manage_plugins));
 
-	if (templates_only) {
+	if (p_templates_only) {
 		open_asset->hide();
 		plugins->hide();
 	}
@@ -2183,7 +2189,11 @@ EditorAssetLibrary::EditorAssetLibrary(bool p_templates_only) {
 
 	search_hb2->add_child(memnew(Label(TTRC("Category:"))));
 	categories = memnew(OptionButton);
-	categories->add_item(TTRC("All"));
+	if (p_templates_only) {
+		categories->add_item(TTRC("Template"));
+	} else {
+		categories->add_item(TTRC("All"));
+	}
 	categories->set_disabled(true);
 	categories->set_clip_text(true);
 	categories->set_fit_to_longest_item(false);

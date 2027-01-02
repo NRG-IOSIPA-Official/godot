@@ -1699,7 +1699,7 @@ GameView::GameView(Ref<GameViewDebugger> p_debugger, EmbeddedProcessBase *p_embe
 
 void GameViewPluginBase::selected_notify() {
 	if (_is_window_wrapper_enabled()) {
-#ifdef ANDROID_ENABLED
+#if defined(ANDROID_ENABLED) || defined(APPLE_EMBEDDED_ENABLED)
 		notify_main_screen_changed(get_plugin_name());
 #else
 		window_wrapper->grab_window_focus();
@@ -1708,7 +1708,7 @@ void GameViewPluginBase::selected_notify() {
 	}
 }
 
-#ifndef ANDROID_ENABLED
+#if !defined(ANDROID_ENABLED) && !defined(APPLE_EMBEDDED_ENABLED)
 void GameViewPluginBase::make_visible(bool p_visible) {
 	if (p_visible) {
 		window_wrapper->show();
@@ -1747,7 +1747,7 @@ void GameViewPluginBase::setup(Ref<GameViewDebugger> p_debugger, EmbeddedProcess
 void GameViewPluginBase::_notification(int p_what) {
 	switch (p_what) {
 		case NOTIFICATION_TRANSLATION_CHANGED: {
-#ifndef ANDROID_ENABLED
+#if !defined(ANDROID_ENABLED) && !defined(APPLE_EMBEDDED_ENABLED)
 			window_wrapper->set_window_title(vformat(TTR("%s - Godot Engine"), TTR("Game Workspace")));
 #endif
 		} break;
@@ -1779,7 +1779,7 @@ void GameViewPluginBase::_focus_another_editor() {
 }
 
 bool GameViewPluginBase::_is_window_wrapper_enabled() const {
-#ifdef ANDROID_ENABLED
+#if defined(ANDROID_ENABLED) || defined(APPLE_EMBEDDED_ENABLED)
 	return true;
 #else
 	return window_wrapper->get_window_enabled();
@@ -1787,13 +1787,13 @@ bool GameViewPluginBase::_is_window_wrapper_enabled() const {
 }
 
 GameViewPluginBase::GameViewPluginBase() {
-#ifdef ANDROID_ENABLED
+#if defined(ANDROID_ENABLED) || defined(APPLE_EMBEDDED_ENABLED)
 	debugger.instantiate();
 #endif
 }
 
 GameViewPlugin::GameViewPlugin() {
-#ifndef ANDROID_ENABLED
+#if !defined(ANDROID_ENABLED) && !defined(APPLE_EMBEDDED_ENABLED)
 	Ref<GameViewDebugger> game_view_debugger;
 	game_view_debugger.instantiate();
 	EmbeddedProcess *embedded_process = memnew(EmbeddedProcess);
