@@ -256,6 +256,15 @@ extension NRGHomeViewController: UISearchResultsUpdating, UIDocumentPickerDelega
 	}
 }
 
+struct GodotSwiftUIViewController: UIViewControllerRepresentable {
+	func makeUIViewController(context: Context) -> GDTViewController {
+		let viewController = GDTViewController()
+		GDTAppDelegateService.viewController = viewController
+		return viewController
+	}
+	func updateUIViewController(_ uiViewController: GDTViewController, context: Context) {}
+}
+
 struct NRGHomeView: UIViewControllerRepresentable {
 	func makeUIViewController(context: Context) -> UINavigationController {
 		UINavigationController(rootViewController: NRGHomeViewController(style: .insetGrouped))
@@ -267,7 +276,7 @@ struct NRGHomeView: UIViewControllerRepresentable {
 struct SwiftUIApp: App {
 	var body: some Scene {
 		WindowGroup {
-			NRGHomeView()
+			GodotSwiftUIViewController()
 				.ignoresSafeArea()
 		}
 	}
