@@ -2939,6 +2939,7 @@ Error Main::setup(const char *execpath, int argc, char *argv[], bool p_second_ph
 	return OK;
 
 error:
+	fprintf(stderr, "NRG: Main::setup error path\n");
 
 	text_driver = "";
 	display_driver = "";
