@@ -1412,6 +1412,10 @@ void Object::_reset_gdtype() const {
 	}
 }
 
+bool Object::_nrg_class_registered(const StringName &p_class) {
+	return ClassDB::class_exists(p_class);
+}
+
 void Object::autorelease_gdtype(GDType **r_type) {
 	ClassDB::gdtype_autorelease_pool.push_back(r_type);
 }
@@ -1770,14 +1774,13 @@ Variant Object::_get_indexed_bind(const NodePath &p_name) const {
 }
 
 void Object::initialize_class() {
-	static SafeFlag initialized;
-	if (likely(initialized.is_set())) {
+	if (likely(_nrg_class_registered(get_class_static()))) {
 		return;
 	}
 
 	static BinaryMutex __init_mutex;
 	MutexLock lock(__init_mutex);
-	if (initialized.is_set()) {
+	if (_nrg_class_registered(get_class_static())) {
 		// Initialized on another thread while we were waiting.
 		return;
 	}
@@ -1785,7 +1788,6 @@ void Object::initialize_class() {
 	get_gdtype_static_mutable().initialize();
 	_bind_methods();
 	_bind_compatibility_methods();
-	initialized.set();
 }
 
 StringName Object::get_translation_domain() const {
