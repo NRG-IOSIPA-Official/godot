@@ -80,17 +80,7 @@ final class NRGHomeViewController: UITableViewController {
 		tabs.selectedSegmentIndex = 0
 		tabs.selectedSegmentTintColor = UIColor(red: 0.25, green: 0.55, blue: 1.0, alpha: 1)
 		tabs.addTarget(self, action: #selector(tabChanged(_:)), for: .valueChanged)
-		let assetBtn = UIButton(type: .system)
-		assetBtn.setTitle("Asset Store", for: .normal)
-		assetBtn.setTitleColor(.white, for: .normal)
-		assetBtn.titleLabel?.font = .boldSystemFont(ofSize: 17)
-		assetBtn.backgroundColor = UIColor(red: 0.16, green: 0.18, blue: 0.26, alpha: 1)
-		assetBtn.layer.cornerRadius = 24
-		assetBtn.addTarget(self, action: #selector(assetTapped), for: .touchUpInside)
-		let buttonRow = UIStackView(arrangedSubviews: [createBtn, assetBtn])
-		buttonRow.axis = .horizontal
-		buttonRow.spacing = 14
-		let heroStack = UIStackView(arrangedSubviews: [heroTitle, buttonRow, tabs])
+		let heroStack = UIStackView(arrangedSubviews: [heroTitle, createBtn, tabs])
 		heroStack.axis = .vertical
 		heroStack.spacing = 18
 		heroStack.alignment = .center
@@ -100,9 +90,7 @@ final class NRGHomeViewController: UITableViewController {
 			heroStack.centerXAnchor.constraint(equalTo: hero.centerXAnchor),
 			heroStack.centerYAnchor.constraint(equalTo: hero.centerYAnchor),
 			createBtn.widthAnchor.constraint(equalToConstant: 220),
-			createBtn.heightAnchor.constraint(equalToConstant: 48),
-			assetBtn.widthAnchor.constraint(equalToConstant: 220),
-			assetBtn.heightAnchor.constraint(equalToConstant: 48)])
+			createBtn.heightAnchor.constraint(equalToConstant: 48),])
 		tableView.tableHeaderView = hero
 		reload()
 		showSplash()
