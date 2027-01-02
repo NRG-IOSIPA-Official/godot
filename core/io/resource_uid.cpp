@@ -462,4 +462,15 @@ ResourceUID *ResourceUID::singleton = nullptr;
 ResourceUID::ResourceUID() {
 	ERR_FAIL_COND(singleton != nullptr);
 	singleton = this;
+	fprintf(stderr, "NRG: ResourceUID created\n");
+}
+
+ResourceUID::~ResourceUID() {
+	// NRG: clear the singleton so a single-process relaunch (iOS editor)
+	// creates a fresh ResourceUID instead of dereferencing the freed one
+	// (stale mutex -> recursive_mutex lock failed in copy_and_clear_cache).
+	if (singleton == this) {
+		singleton = nullptr;
+	}
+	fprintf(stderr, "NRG: ResourceUID destroyed\n");
 }

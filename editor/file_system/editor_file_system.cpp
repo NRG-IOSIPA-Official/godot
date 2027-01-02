@@ -404,6 +404,7 @@ void EditorFileSystem::_first_scan_process_scripts(const ScannedDirectory *p_sca
 }
 
 void EditorFileSystem::_scan_filesystem() {
+	fprintf(stderr, "NRG: EditorFileSystem scan start first_scan=%d\n", first_scan ? 1 : 0);
 	// On the first scan, the first_scan_root_dir is created in _first_scan_filesystem.
 	ERR_FAIL_COND(!scanning || new_filesystem || (first_scan && !first_scan_root_dir));
 
@@ -3812,4 +3813,12 @@ EditorFileSystem::~EditorFileSystem() {
 	memdelete(filesystem);
 	filesystem = nullptr;
 	ResourceSaver::set_get_resource_id_for_path(nullptr);
+	// NRG: clear singleton + static callbacks so a single-process relaunch
+	// (iOS editor) does not dereference the freed EditorFileSystem.
+	ResourceLoader::import = nullptr;
+	ResourceImporter::load_on_startup = nullptr;
+	if (singleton == this) {
+		singleton = nullptr;
+	}
+	fprintf(stderr, "NRG: EditorFileSystem destroyed\n");
 }
