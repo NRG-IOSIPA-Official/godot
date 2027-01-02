@@ -35,6 +35,7 @@
 #include "core/config/engine.h"
 #include "core/io/resource_loader.h"
 #include "core/io/resource_saver.h"
+#include "core/io/resource_uid.h"
 #include "core/object/class_db.h"
 #include "core/object/script_language.h"
 #include "core/os/os.h"
@@ -347,6 +348,13 @@ void unregister_editor_types() {
 	TexturePreview::finish_shaders();
 
 	EditorInspector::set_property_clipboard(EditorInspector::PropertyClipboard::Type::EMPTY, Variant());
+	// NRG relaunch: clear editor-registered core callbacks/flags so the next
+	// (game) instance does not call into freed editor singletons.
+	ResourceLoader::set_load_callback(nullptr);
+	ResourceSaver::set_save_callback(nullptr);
+	ResourceLoader::set_timestamp_on_load(false);
+	ResourceSaver::set_timestamp_on_save(false);
+	ResourceUID::scan_for_uid_on_startup = nullptr;
 	EditorNode::cleanup();
 	EditorInterface::free();
 

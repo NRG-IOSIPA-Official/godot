@@ -6367,6 +6367,9 @@ String EditorNode::_get_system_info() const {
 }
 
 Ref<Texture2D> EditorNode::_file_dialog_get_icon(const String &p_path) {
+	if (!singleton || !EditorFileSystem::get_singleton()) {
+		return Ref<Texture2D>(); // NRG relaunch: stale callback after editor cleanup.
+	}
 	EditorFileSystemDirectory *efsd = EditorFileSystem::get_singleton()->get_filesystem_path(p_path.get_base_dir());
 	if (efsd) {
 		String file = p_path.get_file();
@@ -6387,6 +6390,9 @@ Ref<Texture2D> EditorNode::_file_dialog_get_icon(const String &p_path) {
 }
 
 Ref<Texture2D> EditorNode::_file_dialog_get_thumbnail(const String &p_path) {
+	if (!singleton || !EditorResourcePreview::get_singleton()) {
+		return Ref<Texture2D>(); // NRG relaunch: stale callback after editor cleanup.
+	}
 	Ref<ImageTexture> texture = singleton->default_thumbnail->duplicate();
 	EditorResourcePreview::get_singleton()->queue_resource_preview(p_path, callable_mp_static(EditorNode::_file_dialog_thumbnail_callback).bind(texture));
 	return texture;
@@ -8024,6 +8030,9 @@ void EditorNode::_set_renderer_name_save_and_restart(const String &p_rendering_m
 }
 
 void EditorNode::_resource_saved(Ref<Resource> p_resource, const String &p_path) {
+	if (!singleton) {
+		return; // NRG relaunch: stale callback after editor cleanup.
+	}
 	if (singleton->saving_resources_in_path.has(p_resource)) {
 		// This is going to be handled by save_resource_in_path when the time is right.
 		return;
@@ -8037,6 +8046,9 @@ void EditorNode::_resource_saved(Ref<Resource> p_resource, const String &p_path)
 }
 
 void EditorNode::_resource_loaded(Ref<Resource> p_resource, const String &p_path) {
+	if (!singleton) {
+		return; // NRG relaunch: stale callback after editor cleanup (game setup).
+	}
 	singleton->editor_folding.load_resource_folding(p_resource, p_path);
 }
 
@@ -9926,6 +9938,17 @@ EditorNode::~EditorNode() {
 	EditorContextMenuPluginManager::cleanup();
 
 	remove_print_handler(&print_handler);
+	// NRG relaunch: clear editor callbacks registered into core singletons in
+	// the ctor, otherwise they fire during the next (game) setup with
+	// EditorNode/EditorPaths already freed.
+	ResourceLoader::set_load_callback(nullptr);
+	ResourceSaver::set_save_callback(nullptr);
+	FileAccess::set_file_close_fail_notify_callback(nullptr);
+	FileDialog::set_get_icon_callback(Callable());
+	FileDialog::set_get_thumbnail_callback(Callable());
+	if (DisplayServer::get_singleton()) {
+		DisplayServer::get_singleton()->set_system_theme_change_callback(Callable());
+	}
 	EditorHelp::cleanup_doc();
 #if defined(MODULE_GDSCRIPT_ENABLED) || defined(MODULE_MONO_ENABLED)
 	EditorHelpHighlighter::free_singleton();

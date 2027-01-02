@@ -4092,11 +4092,17 @@ Error Main::setup2(bool p_show_boot_logo) {
 	// when opening a project without a UID cache file or with an invalid cache.
 	if (editor) {
 		ResourceUID::scan_for_uid_on_startup = EditorFileSystem::scan_for_uid;
+	} else {
+		ResourceUID::scan_for_uid_on_startup = nullptr; // NRG relaunch: no stale editor callback in game.
 	}
 
 #endif
 
+	fprintf(stderr, "NRG: ThemeDB initialize_theme start\n");
+	fflush(stderr);
 	theme_db->initialize_theme();
+	fprintf(stderr, "NRG: ThemeDB initialize_theme ok\n");
+	fflush(stderr);
 	audio_server->load_default_bus_layout();
 
 #if defined(MODULE_MONO_ENABLED) && defined(TOOLS_ENABLED)
