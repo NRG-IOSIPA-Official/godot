@@ -30,6 +30,8 @@
 
 #include "audio_server.h"
 
+#include <cstdio>
+
 #include "core/config/project_settings.h"
 #include "core/debugger/engine_debugger.h"
 #include "core/io/resource_loader.h"
@@ -1480,15 +1482,25 @@ void AudioServer::load_default_bus_layout() {
 }
 
 void AudioServer::finish() {
+	// NRG relaunch: finish() must be idempotent and stop the audio
+	// driver thread before buses are freed. Main::cleanup() calls this
+	// early (before unregistering editor/scene types) so the CoreAudio
+	// render thread cannot mix into freed resources during cleanup;
+	// PM uses the Dummy driver, which is why only Editor->Game crashed.
+	fprintf(stderr, "NRG: AudioServer finish start buses=%d\n", buses.size());
 	for (int i = 0; i < AudioDriverManager::get_driver_count(); i++) {
 		AudioDriverManager::get_driver(i)->finish();
 	}
+	fprintf(stderr, "NRG: AudioServer drivers finished\n");
 
 	for (int i = 0; i < buses.size(); i++) {
 		memdelete(buses[i]);
+		buses.write[i] = nullptr;
 	}
 
 	buses.clear();
+	bus_map.clear();
+	fprintf(stderr, "NRG: AudioServer finish ok\n");
 }
 
 /* MISC config */

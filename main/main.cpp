@@ -5490,6 +5490,17 @@ void Main::cleanup(bool p_force) {
 
 	OS::get_singleton()->delete_main_loop();
 
+	// NRG relaunch: stop audio before unregistering editor/scene/server
+	// types. The CoreAudio render thread keeps mixing until the driver
+	// is finished; freeing resources first corrupts the heap and the
+	// later AudioServer::finish() aborts in malloc (Editor->Game Play).
+	// AudioServer::finish() is idempotent; the object is deleted below.
+	if (audio_server) {
+		fprintf(stderr, "NRG: cleanup audio finish start\n");
+		audio_server->finish();
+		fprintf(stderr, "NRG: cleanup audio finish ok\n");
+	}
+
 	OS::get_singleton()->_cmdline.clear();
 	OS::get_singleton()->_user_args.clear();
 	OS::get_singleton()->_execpath = "";
@@ -5562,9 +5573,7 @@ void Main::cleanup(bool p_force) {
 	xr_server = nullptr;
 #endif // XR_DISABLED
 
-	if (audio_server) {
-		audio_server->finish();
-	}
+	// Audio already finished early in cleanup (see above).
 	memdelete(audio_server);
 	audio_server = nullptr;
 
@@ -5573,7 +5582,9 @@ void Main::cleanup(bool p_force) {
 
 	OS::get_singleton()->finalize();
 
+	fprintf(stderr, "NRG: cleanup finalize_display start\n");
 	finalize_display();
+	fprintf(stderr, "NRG: cleanup finalize_display ok\n");
 
 	memdelete(input);
 	input = nullptr;
@@ -5621,7 +5632,9 @@ void Main::cleanup(bool p_force) {
 	memdelete(engine);
 	engine = nullptr;
 
+	fprintf(stderr, "NRG: cleanup unregister_core_types start\n");
 	unregister_core_types();
+	fprintf(stderr, "NRG: cleanup unregister_core_types ok\n");
 
 	OS::get_singleton()->benchmark_end_measure("Shutdown", "Main::Cleanup");
 	OS::get_singleton()->benchmark_dump();
@@ -5630,5 +5643,6 @@ void Main::cleanup(bool p_force) {
 
 	_start_success = false; // NRG relaunch: allow a fresh setup() after cleanup.
 
+	fprintf(stderr, "NRG: Main::cleanup ok\n");
 	Thread::release_main_thread();
 }
