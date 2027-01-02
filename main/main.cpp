@@ -1147,11 +1147,7 @@ Error Main::setup(const char *execpath, int argc, char *argv[], bool p_second_ph
 #ifdef MINIZIP_ENABLED
 
 	//XXX: always get_singleton() == 0x0
-	zip_packed_data = ZipArchive::get_singleton();
-	//TODO: remove this temporary fix
-	if (!zip_packed_data) {
-		zip_packed_data = memnew(ZipArchive);
-	}
+	zip_packed_data = memnew(ZipArchive); // NRG relaunch
 
 	packed_data->add_pack_source(zip_packed_data);
 #endif
