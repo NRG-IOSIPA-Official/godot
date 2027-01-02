@@ -76,9 +76,10 @@ final class NRGHomeViewController: UITableViewController {
 		createBtn.backgroundColor = UIColor(red: 0.25, green: 0.55, blue: 1.0, alpha: 1)
 		createBtn.layer.cornerRadius = 24
 		createBtn.addTarget(self, action: #selector(createTapped), for: .touchUpInside)
-		let tabs = UISegmentedControl(items: ["Projects", "Learning Center", "About"])
+		let tabs = UISegmentedControl(items: ["Projects", "Asset Store", "Remote", "About"])
 		tabs.selectedSegmentIndex = 0
 		tabs.selectedSegmentTintColor = UIColor(red: 0.25, green: 0.55, blue: 1.0, alpha: 1)
+		tabs.addTarget(self, action: #selector(tabChanged(_:)), for: .valueChanged)
 		let assetBtn = UIButton(type: .system)
 		assetBtn.setTitle("Asset Store", for: .normal)
 		assetBtn.setTitleColor(.white, for: .normal)
@@ -151,6 +152,21 @@ final class NRGHomeViewController: UITableViewController {
 		present(godot, animated: false)
 	}
 	@objc func assetTapped() { openEditor(projectPath: nil) }
+	@objc func tabChanged(_ sender: UISegmentedControl) {
+		switch sender.selectedSegmentIndex {
+		case 1: openEditor(projectPath: nil)
+		case 2:
+			let alert = UIAlertController(title: "Remote", message: "Remote debugging နောက်အဆင့်မှာ ပါမယ်", preferredStyle: .alert)
+			alert.addAction(UIAlertAction(title: "OK", style: .default))
+			present(alert, animated: true)
+		case 3:
+			let alert = UIAlertController(title: "NRG Engine", message: "Developer by NGI Studio\nBuilt on Godot Engine (MIT)", preferredStyle: .alert)
+			alert.addAction(UIAlertAction(title: "OK", style: .default))
+			present(alert, animated: true)
+		default: break
+		}
+		sender.selectedSegmentIndex = 0
+	}
 	@objc func createTapped() {
 		let alert = UIAlertController(title: "Create New Project", message: nil, preferredStyle: .alert)
 		alert.addTextField { $0.placeholder = "Project Name" }
