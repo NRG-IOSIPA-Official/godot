@@ -636,4 +636,7 @@ EditorResourcePreview::EditorResourcePreview() {
 
 EditorResourcePreview::~EditorResourcePreview() {
 	stop();
+	if (singleton == this) { // NRG: relaunch singleton reset.
+		singleton = nullptr;
+	}
 }

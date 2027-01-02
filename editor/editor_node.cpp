@@ -9141,7 +9141,9 @@ EditorNode::EditorNode() {
 	gui_base->add_child(editor_settings_dialog);
 	editor_settings_dialog->connect("restart_requested", callable_mp(this, &EditorNode::restart_editor).bind(false));
 
+	fprintf(stderr, "NRG: EditorNode ProjectSettingsEditor start\n");
 	project_settings_editor = memnew(ProjectSettingsEditor(&editor_data));
+	fprintf(stderr, "NRG: EditorNode ProjectSettingsEditor ok\n");
 	gui_base->add_child(project_settings_editor);
 
 	scene_import_settings = memnew(SceneImportSettingsDialog);

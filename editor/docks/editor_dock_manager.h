@@ -169,6 +169,7 @@ public:
 	void remove_dock(EditorDock *p_dock);
 
 	EditorDockManager();
+	~EditorDockManager(); // NRG: relaunch singleton reset.
 };
 
 class DockSlotGrid : public Control {

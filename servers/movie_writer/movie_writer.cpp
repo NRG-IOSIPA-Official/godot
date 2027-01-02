@@ -46,7 +46,22 @@ uint32_t MovieWriter::writer_count = 0;
 
 void MovieWriter::add_writer(MovieWriter *p_writer) {
 	ERR_FAIL_COND(writer_count == MAX_WRITERS);
+	// NRG: relaunch re-registers writers; skip duplicates.
+	for (uint32_t i = 0; i < writer_count; i++) {
+		if (writers[i] == p_writer) {
+			return;
+		}
+	}
 	writers[writer_count++] = p_writer;
+}
+
+void MovieWriter::clear_writers() {
+	// NRG: writers are memdeleted in unregister_*_types; the static
+	// registry must not keep stale pointers across cleanup -> setup.
+	for (uint32_t i = 0; i < MAX_WRITERS; i++) {
+		writers[i] = nullptr;
+	}
+	writer_count = 0;
 }
 
 MovieWriter *MovieWriter::find_writer_for_file(const String &p_file) {
@@ -166,7 +181,9 @@ void MovieWriter::set_extensions_hint() {
 	RBSet<String> found;
 	for (uint32_t i = 0; i < writer_count; i++) {
 		List<String> extensions;
-		writers[i]->get_supported_extensions(&extensions);
+		if (writers[i]) { // NRG: stale-registry guard.
+			writers[i]->get_supported_extensions(&extensions);
+		}
 		for (const String &ext : extensions) {
 			found.insert(ext);
 		}

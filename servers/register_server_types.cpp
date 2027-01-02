@@ -402,7 +402,9 @@ void unregister_server_types() {
 	memdelete(shader_types);
 	if constexpr (GD_IS_CLASS_ENABLED(MovieWriterPNGWAV)) {
 		memdelete(writer_pngwav);
+		writer_pngwav = nullptr; // NRG: relaunch re-registers a fresh writer.
 	}
+	MovieWriter::clear_writers(); // NRG: drop stale writer pointers for relaunch.
 
 	OS::get_singleton()->benchmark_end_measure("Servers", "Unregister Extensions");
 }
