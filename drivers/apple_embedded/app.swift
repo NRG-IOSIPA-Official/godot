@@ -76,11 +76,8 @@ final class NRGHomeViewController: UITableViewController {
 		createBtn.backgroundColor = UIColor(red: 0.25, green: 0.55, blue: 1.0, alpha: 1)
 		createBtn.layer.cornerRadius = 24
 		createBtn.addTarget(self, action: #selector(createTapped), for: .touchUpInside)
-		let tabs = UISegmentedControl(items: ["Projects", "Asset Store", "Remote", "About"])
-		tabs.selectedSegmentIndex = 0
-		tabs.selectedSegmentTintColor = UIColor(red: 0.25, green: 0.55, blue: 1.0, alpha: 1)
-		tabs.addTarget(self, action: #selector(tabChanged(_:)), for: .valueChanged)
-		let heroStack = UIStackView(arrangedSubviews: [heroTitle, createBtn, tabs])
+
+		let heroStack = UIStackView(arrangedSubviews: [heroTitle, createBtn])
 		heroStack.axis = .vertical
 		heroStack.spacing = 18
 		heroStack.alignment = .center
