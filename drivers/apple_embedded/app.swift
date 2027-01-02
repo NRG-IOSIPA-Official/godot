@@ -79,7 +79,17 @@ final class NRGHomeViewController: UITableViewController {
 		let tabs = UISegmentedControl(items: ["Projects", "Learning Center", "About"])
 		tabs.selectedSegmentIndex = 0
 		tabs.selectedSegmentTintColor = UIColor(red: 0.25, green: 0.55, blue: 1.0, alpha: 1)
-		let heroStack = UIStackView(arrangedSubviews: [heroTitle, createBtn, tabs])
+		let assetBtn = UIButton(type: .system)
+		assetBtn.setTitle("Asset Store", for: .normal)
+		assetBtn.setTitleColor(.white, for: .normal)
+		assetBtn.titleLabel?.font = .boldSystemFont(ofSize: 17)
+		assetBtn.backgroundColor = UIColor(red: 0.16, green: 0.18, blue: 0.26, alpha: 1)
+		assetBtn.layer.cornerRadius = 24
+		assetBtn.addTarget(self, action: #selector(assetTapped), for: .touchUpInside)
+		let buttonRow = UIStackView(arrangedSubviews: [createBtn, assetBtn])
+		buttonRow.axis = .horizontal
+		buttonRow.spacing = 14
+		let heroStack = UIStackView(arrangedSubviews: [heroTitle, buttonRow, tabs])
 		heroStack.axis = .vertical
 		heroStack.spacing = 18
 		heroStack.alignment = .center
@@ -89,7 +99,9 @@ final class NRGHomeViewController: UITableViewController {
 			heroStack.centerXAnchor.constraint(equalTo: hero.centerXAnchor),
 			heroStack.centerYAnchor.constraint(equalTo: hero.centerYAnchor),
 			createBtn.widthAnchor.constraint(equalToConstant: 220),
-			createBtn.heightAnchor.constraint(equalToConstant: 48)])
+			createBtn.heightAnchor.constraint(equalToConstant: 48),
+			assetBtn.widthAnchor.constraint(equalToConstant: 220),
+			assetBtn.heightAnchor.constraint(equalToConstant: 48)])
 		tableView.tableHeaderView = hero
 		reload()
 		showSplash()
@@ -138,6 +150,7 @@ final class NRGHomeViewController: UITableViewController {
 		godot.modalPresentationStyle = .fullScreen
 		present(godot, animated: false)
 	}
+	@objc func assetTapped() { openEditor(projectPath: nil) }
 	@objc func createTapped() {
 		let alert = UIAlertController(title: "Create New Project", message: nil, preferredStyle: .alert)
 		alert.addTextField { $0.placeholder = "Project Name" }
