@@ -123,6 +123,11 @@ void apple_embedded_finish() {
 // the app alive on a dead view rather than crashing, and the user can
 // force-quit. The OS object and the UIKit view/layer persist.
 bool apple_embedded_relaunch(const List<String> &p_args) {
+	fprintf(stderr, "NRG: relaunch start args=%d\n", p_args.size());
+	for (const String &arg : p_args) {
+		fprintf(stderr, "NRG: relaunch arg: %s\n", arg.utf8().get_data());
+	}
+	fflush(stderr);
 	// Capture before cleanup() clears it.
 	String exec_path = OS::get_singleton()->get_executable_path();
 	Main::cleanup();
@@ -142,13 +147,28 @@ bool apple_embedded_relaunch(const List<String> &p_args) {
 	}
 	argv.push_back(nullptr);
 
+	fprintf(stderr, "NRG: relaunch cleanup done, setup start\n");
+	fflush(stderr);
 	Error err = Main::setup(argv[0], storage.size() - 1, argv.ptrw() + 1, false);
 	if (err != OK) {
+		fprintf(stderr, "NRG: relaunch setup failed err=%d\n", (int)err);
+		fflush(stderr);
 		ERR_PRINT("NRG Engine: relaunch setup failed.");
 		return false;
 	}
+	fprintf(stderr, "NRG: relaunch setup ok\n");
+	fflush(stderr);
 	os->initialize_modules();
-	Main::setup2();
+	err = Main::setup2();
+	if (err != OK) {
+		fprintf(stderr, "NRG: relaunch setup2 failed err=%d\n", (int)err);
+		fflush(stderr);
+		return false;
+	}
+	fprintf(stderr, "NRG: relaunch setup2 ok, start\n");
+	fflush(stderr);
 	os->start();
+	fprintf(stderr, "NRG: relaunch start done\n");
+	fflush(stderr);
 	return true;
 }

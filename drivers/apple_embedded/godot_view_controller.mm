@@ -235,7 +235,9 @@
 	} else if (UIInterfaceOrientationIsLandscape(orientation)) {
 		out = DisplayServerEnums::SENSOR_ORIENTATION_LANDSCAPE;
 	}
-	DisplayServerAppleEmbedded::get_singleton()->emit_signal(SNAME("orientation_changed"), out);
+	if (DisplayServerAppleEmbedded::get_singleton()) {
+		DisplayServerAppleEmbedded::get_singleton()->emit_signal(SNAME("orientation_changed"), out);
+	}
 
 	return YES;
 }

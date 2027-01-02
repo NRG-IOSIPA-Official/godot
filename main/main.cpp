@@ -987,6 +987,96 @@ int Main::test_entrypoint(int argc, char *argv[], bool &tests_need_run) {
 
 Error Main::setup(const char *execpath, int argc, char *argv[], bool p_second_phase) {
 	GodotProfileZone("setup");
+
+	// NRG Engine single-process relaunch: Main::cleanup() does not reset
+	// the argument-parsing statics below, so a second setup() in the same
+	// process (Project Manager -> Editor) inherited project_manager=true
+	// from the first launch and hit the editor+project-manager error path.
+	// Reset them to their fresh-process values before parsing arguments.
+	_start_success = false;
+	display_driver = "";
+	tablet_driver = "";
+	text_driver = "";
+	text_driver_idx = -1;
+	audio_driver_idx = -1;
+	accessibility_driver_idx = -1;
+	accessibility_mode = AccessibilityServerEnums::AccessibilityMode::ACCESSIBILITY_AUTO;
+	accessibility_driver_name = "";
+	accessibility_mode_set = false;
+	single_window = false;
+	editor = false;
+	project_manager = false;
+	cmdline_tool = false;
+	locale = "";
+	log_file = "";
+	show_help = false;
+	quit_after = 0;
+#ifdef TOOLS_ENABLED
+	editor_pid = 0;
+	found_project = false;
+	recovery_mode = false;
+	auto_build_solutions = false;
+	debug_server_uri = "";
+	wait_for_import = false;
+	restore_editor_window_layout = true;
+#ifndef DISABLE_DEPRECATED
+	converter_max_kb_file = 4 * 1024;
+	converter_max_line_length = 100000;
+#endif // DISABLE_DEPRECATED
+	forwardable_cli_arguments.clear();
+#endif // TOOLS_ENABLED
+	single_threaded_scene = false;
+	window_mode = DisplayServerEnums::WINDOW_MODE_WINDOWED;
+	window_orientation = DisplayServerEnums::SCREEN_LANDSCAPE;
+	window_vsync_mode = DisplayServerEnums::VSYNC_ENABLED;
+	window_flags = 0;
+	window_size = Size2i(1152, 648);
+	init_screen = DisplayServerEnums::SCREEN_PRIMARY;
+	init_fullscreen = false;
+	init_maximized = false;
+	init_windowed = false;
+	init_always_on_top = false;
+	init_use_custom_pos = false;
+	init_use_custom_screen = false;
+	init_custom_pos = Vector2();
+	init_embed_parent_window_id = 0;
+#ifdef TOOLS_ENABLED
+	init_display_scale_found = false;
+	init_display_scale = 0;
+	init_custom_scale_found = false;
+	init_custom_scale = 1.0;
+	init_expand_to_title = false;
+	init_expand_to_title_found = false;
+#endif // TOOLS_ENABLED
+	use_custom_res = true;
+	force_res = false;
+#ifdef DEBUG_ENABLED
+	use_debug_profiler = false;
+	debug_collisions = false;
+	debug_paths = false;
+	debug_navigation = false;
+	debug_avoidance = false;
+	debug_canvas_item_redraw = false;
+	debug_mute_audio = false;
+#endif // DEBUG_ENABLED
+	max_fps = -1;
+	frame_delay = 0;
+	audio_output_latency = 0;
+	disable_render_loop = false;
+	fixed_fps = -1;
+	disable_vsync = false;
+	print_fps = false;
+#ifdef TOOLS_ENABLED
+	editor_pseudolocalization = false;
+	dump_gdextension_interface = false;
+	dump_gdextension_interface_header = false;
+	dump_extension_api = false;
+	include_docs_in_extension_api_dump = false;
+	validate_extension_api = false;
+	validate_extension_api_file = "";
+#endif // TOOLS_ENABLED
+	profile_gpu = false;
+
 	Thread::make_main_thread();
 	set_current_thread_safe_for_nodes(true);
 
@@ -1175,11 +1265,13 @@ Error Main::setup(const char *execpath, int argc, char *argv[], bool p_second_ph
 
 			show_help = true;
 			exit_err = ERR_HELP; // Hack to force an early exit in `main()` with a success code.
+			fprintf(stderr, "NRG: setup error goto line %d\n", __LINE__);
 			goto error;
 
 		} else if (arg == "--version") {
 			print_line(get_full_version_string());
 			exit_err = ERR_HELP; // Hack to force an early exit in `main()` with a success code.
+			fprintf(stderr, "NRG: setup error goto line %d\n", __LINE__);
 			goto error;
 
 		} else if (arg == "-v" || arg == "--verbose") { // verbose output
@@ -1220,12 +1312,14 @@ Error Main::setup(const char *execpath, int argc, char *argv[], bool p_second_ph
 
 					OS::get_singleton()->print(".\n");
 
+					fprintf(stderr, "NRG: setup error goto line %d\n", __LINE__);
 					goto error;
 				}
 
 				N = N->next();
 			} else {
 				OS::get_singleton()->print("Missing audio driver argument, aborting.\n");
+				fprintf(stderr, "NRG: setup error goto line %d\n", __LINE__);
 				goto error;
 			}
 		} else if (arg == "--audio-output-latency") {
@@ -1234,6 +1328,7 @@ Error Main::setup(const char *execpath, int argc, char *argv[], bool p_second_ph
 				N = N->next();
 			} else {
 				OS::get_singleton()->print("Missing audio output latency argument, aborting.\n");
+				fprintf(stderr, "NRG: setup error goto line %d\n", __LINE__);
 				goto error;
 			}
 		} else if (arg == "--text-driver") {
@@ -1242,6 +1337,7 @@ Error Main::setup(const char *execpath, int argc, char *argv[], bool p_second_ph
 				N = N->next();
 			} else {
 				OS::get_singleton()->print("Missing text driver argument, aborting.\n");
+				fprintf(stderr, "NRG: setup error goto line %d\n", __LINE__);
 				goto error;
 			}
 
@@ -1273,12 +1369,14 @@ Error Main::setup(const char *execpath, int argc, char *argv[], bool p_second_ph
 
 					OS::get_singleton()->print(".\n");
 
+					fprintf(stderr, "NRG: setup error goto line %d\n", __LINE__);
 					goto error;
 				}
 
 				N = N->next();
 			} else {
 				OS::get_singleton()->print("Missing display driver argument, aborting.\n");
+				fprintf(stderr, "NRG: setup error goto line %d\n", __LINE__);
 				goto error;
 			}
 		} else if (arg == "--rendering-method") {
@@ -1287,6 +1385,7 @@ Error Main::setup(const char *execpath, int argc, char *argv[], bool p_second_ph
 				N = N->next();
 			} else {
 				OS::get_singleton()->print("Missing renderer name argument, aborting.\n");
+				fprintf(stderr, "NRG: setup error goto line %d\n", __LINE__);
 				goto error;
 			}
 		} else if (arg == "--rendering-driver") {
@@ -1296,6 +1395,7 @@ Error Main::setup(const char *execpath, int argc, char *argv[], bool p_second_ph
 				N = N->next();
 			} else {
 				OS::get_singleton()->print("Missing rendering driver argument, aborting.\n");
+				fprintf(stderr, "NRG: setup error goto line %d\n", __LINE__);
 				goto error;
 			}
 		} else if (arg == "-f" || arg == "--fullscreen") { // force fullscreen
@@ -1313,6 +1413,7 @@ Error Main::setup(const char *execpath, int argc, char *argv[], bool p_second_ph
 				N = N->next();
 			} else {
 				OS::get_singleton()->print("Missing GPU index argument, aborting.\n");
+				fprintf(stderr, "NRG: setup error goto line %d\n", __LINE__);
 				goto error;
 			}
 		} else if (arg == "--gpu-validation") {
@@ -1337,6 +1438,7 @@ Error Main::setup(const char *execpath, int argc, char *argv[], bool p_second_ph
 				N = N->next();
 			} else {
 				OS::get_singleton()->print("Missing tablet driver argument, aborting.\n");
+				fprintf(stderr, "NRG: setup error goto line %d\n", __LINE__);
 				goto error;
 			}
 		} else if (arg == "--delta-smoothing") {
@@ -1355,11 +1457,13 @@ Error Main::setup(const char *execpath, int argc, char *argv[], bool p_second_ph
 				}
 				if (!recognized) {
 					OS::get_singleton()->print("Delta-smoothing argument not recognized, aborting.\n");
+					fprintf(stderr, "NRG: setup error goto line %d\n", __LINE__);
 					goto error;
 				}
 				N = N->next();
 			} else {
 				OS::get_singleton()->print("Missing delta-smoothing argument, aborting.\n");
+				fprintf(stderr, "NRG: setup error goto line %d\n", __LINE__);
 				goto error;
 			}
 		} else if (arg == "--single-window") { // force single window
@@ -1379,11 +1483,13 @@ Error Main::setup(const char *execpath, int argc, char *argv[], bool p_second_ph
 					accessibility_mode_set = true;
 				} else {
 					OS::get_singleton()->print("Accessibility mode argument not recognized, aborting.\n");
+					fprintf(stderr, "NRG: setup error goto line %d\n", __LINE__);
 					goto error;
 				}
 				N = N->next();
 			} else {
 				OS::get_singleton()->print("Missing accessibility mode argument, aborting.\n");
+				fprintf(stderr, "NRG: setup error goto line %d\n", __LINE__);
 				goto error;
 			}
 		} else if (arg == "--accessibility-driver") {
@@ -1393,6 +1499,7 @@ Error Main::setup(const char *execpath, int argc, char *argv[], bool p_second_ph
 				N = N->next();
 			} else {
 				OS::get_singleton()->print("Missing accessibility driver argument, aborting.\n");
+				fprintf(stderr, "NRG: setup error goto line %d\n", __LINE__);
 				goto error;
 			}
 		} else if (arg == "-t" || arg == "--always-on-top") { // force always-on-top window
@@ -1407,6 +1514,7 @@ Error Main::setup(const char *execpath, int argc, char *argv[], bool p_second_ph
 
 					OS::get_singleton()->print("Invalid resolution '%s', it should be e.g. '1280x720'.\n",
 							vm.utf8().get_data());
+					fprintf(stderr, "NRG: setup error goto line %d\n", __LINE__);
 					goto error;
 				}
 
@@ -1416,6 +1524,7 @@ Error Main::setup(const char *execpath, int argc, char *argv[], bool p_second_ph
 				if (w <= 0 || h <= 0) {
 					OS::get_singleton()->print("Invalid resolution '%s', width and height must be above 0.\n",
 							vm.utf8().get_data());
+					fprintf(stderr, "NRG: setup error goto line %d\n", __LINE__);
 					goto error;
 				}
 
@@ -1426,6 +1535,7 @@ Error Main::setup(const char *execpath, int argc, char *argv[], bool p_second_ph
 				N = N->next();
 			} else {
 				OS::get_singleton()->print("Missing resolution argument, aborting.\n");
+				fprintf(stderr, "NRG: setup error goto line %d\n", __LINE__);
 				goto error;
 			}
 
@@ -1438,6 +1548,7 @@ Error Main::setup(const char *execpath, int argc, char *argv[], bool p_second_ph
 				N = N->next();
 			} else {
 				OS::get_singleton()->print("Missing screen argument, aborting.\n");
+				fprintf(stderr, "NRG: setup error goto line %d\n", __LINE__);
 				goto error;
 			}
 
@@ -1450,6 +1561,7 @@ Error Main::setup(const char *execpath, int argc, char *argv[], bool p_second_ph
 
 					OS::get_singleton()->print("Invalid position '%s', it should be e.g. '80,128'.\n",
 							vm.utf8().get_data());
+					fprintf(stderr, "NRG: setup error goto line %d\n", __LINE__);
 					goto error;
 				}
 
@@ -1462,6 +1574,7 @@ Error Main::setup(const char *execpath, int argc, char *argv[], bool p_second_ph
 				N = N->next();
 			} else {
 				OS::get_singleton()->print("Missing position argument, aborting.\n");
+				fprintf(stderr, "NRG: setup error goto line %d\n", __LINE__);
 				goto error;
 			}
 
@@ -1475,6 +1588,7 @@ Error Main::setup(const char *execpath, int argc, char *argv[], bool p_second_ph
 			display_driver = EMBEDDED_DISPLAY_DRIVER;
 #else
 			OS::get_singleton()->print("--embedded is only supported on macOS, aborting.\n");
+			fprintf(stderr, "NRG: setup error goto line %d\n", __LINE__);
 			goto error;
 #endif
 		} else if (arg == "--log-file") { // write to log file
@@ -1484,6 +1598,7 @@ Error Main::setup(const char *execpath, int argc, char *argv[], bool p_second_ph
 				N = N->next();
 			} else {
 				OS::get_singleton()->print("Missing log file path argument, aborting.\n");
+				fprintf(stderr, "NRG: setup error goto line %d\n", __LINE__);
 				goto error;
 			}
 		} else if (arg == "--profiling") { // enable profiling
@@ -1501,6 +1616,7 @@ Error Main::setup(const char *execpath, int argc, char *argv[], bool p_second_ph
 				N = N->next();
 			} else {
 				OS::get_singleton()->print("Missing language argument, aborting.\n");
+				fprintf(stderr, "NRG: setup error goto line %d\n", __LINE__);
 				goto error;
 			}
 		} else if (arg == "--remote-fs") { // remote filesystem
@@ -1511,6 +1627,7 @@ Error Main::setup(const char *execpath, int argc, char *argv[], bool p_second_ph
 				N = N->next();
 			} else {
 				OS::get_singleton()->print("Missing remote filesystem address, aborting.\n");
+				fprintf(stderr, "NRG: setup error goto line %d\n", __LINE__);
 				goto error;
 			}
 #else
@@ -1526,12 +1643,14 @@ Error Main::setup(const char *execpath, int argc, char *argv[], bool p_second_ph
 				N = N->next();
 			} else {
 				OS::get_singleton()->print("Missing remote filesystem password, aborting.\n");
+				fprintf(stderr, "NRG: setup error goto line %d\n", __LINE__);
 				goto error;
 			}
 #else
 			ERR_PRINT(
 					"`--remote-fs-password` was specified on the command line, but this Godot binary was compiled without debug. Aborting.\n"
 					"To be able to use it, use the `target=template_debug` SCons option when compiling Godot.\n");
+			fprintf(stderr, "NRG: setup error goto line %d\n", __LINE__);
 			goto error;
 #endif // DEBUG_ENABLED
 		} else if (arg == "--render-thread") { // render thread mode
@@ -1553,12 +1672,14 @@ Error Main::setup(const char *execpath, int argc, char *argv[], bool p_second_ph
 #else
 					OS::get_singleton()->print("Valid options are 'unsafe', 'safe' and 'separate'.\n");
 #endif
+					fprintf(stderr, "NRG: setup error goto line %d\n", __LINE__);
 					goto error;
 				}
 
 				N = N->next();
 			} else {
 				OS::get_singleton()->print("Missing render thread mode argument, aborting.\n");
+				fprintf(stderr, "NRG: setup error goto line %d\n", __LINE__);
 				goto error;
 			}
 #ifdef TOOLS_ENABLED
@@ -1574,11 +1695,13 @@ Error Main::setup(const char *execpath, int argc, char *argv[], bool p_second_ph
 				debug_server_uri = N->get();
 				if (!debug_server_uri.contains("://")) { // wrong address
 					OS::get_singleton()->print("Invalid debug server uri. It should be of the form <protocol>://<bind_address>:<port>.\n");
+					fprintf(stderr, "NRG: setup error goto line %d\n", __LINE__);
 					goto error;
 				}
 				N = N->next();
 			} else {
 				OS::get_singleton()->print("Missing remote debug server uri, aborting.\n");
+				fprintf(stderr, "NRG: setup error goto line %d\n", __LINE__);
 				goto error;
 			}
 		} else if (arg == "--single-threaded-scene") {
@@ -1645,6 +1768,7 @@ Error Main::setup(const char *execpath, int argc, char *argv[], bool p_second_ph
 				N = N->next();
 			} else {
 				OS::get_singleton()->print("Missing file to load argument after --validate-extension-api, aborting.");
+				fprintf(stderr, "NRG: setup error goto line %d\n", __LINE__);
 				goto error;
 			}
 		} else if (arg == "--import") {
@@ -1668,11 +1792,13 @@ Error Main::setup(const char *execpath, int argc, char *argv[], bool p_second_ph
 				N = N->next();
 			} else {
 				OS::get_singleton()->print("Missing comma-separated list of patches after --patches, aborting.\n");
+				fprintf(stderr, "NRG: setup error goto line %d\n", __LINE__);
 				goto error;
 			}
 #ifndef DISABLE_DEPRECATED
 		} else if (arg == "--export") { // For users used to 3.x syntax.
 			OS::get_singleton()->print("The Godot 3 --export option was changed to more explicit --export-release / --export-debug / --export-pack options.\nSee the --help output for details.\n");
+			fprintf(stderr, "NRG: setup error goto line %d\n", __LINE__);
 			goto error;
 		} else if (arg == "--convert-3to4") {
 			// Actually handling is done in start().
@@ -1727,6 +1853,7 @@ Error Main::setup(const char *execpath, int argc, char *argv[], bool p_second_ph
 				quit_after = 1;
 			} else {
 				OS::get_singleton()->print("Missing relative or absolute path to project for --gdscript-docs, aborting.\n");
+				fprintf(stderr, "NRG: setup error goto line %d\n", __LINE__);
 				goto error;
 			}
 #endif // MODULE_GDSCRIPT_ENABLED
@@ -1738,17 +1865,20 @@ Error Main::setup(const char *execpath, int argc, char *argv[], bool p_second_ph
 				String p = N->get();
 				if (OS::get_singleton()->set_cwd(p) != OK) {
 					OS::get_singleton()->print("Invalid project path specified: \"%s\", aborting.\n", p.utf8().get_data());
+					fprintf(stderr, "NRG: setup error goto line %d\n", __LINE__);
 					goto error;
 				}
 				N = N->next();
 			} else {
 				OS::get_singleton()->print("Missing relative or absolute path, aborting.\n");
+				fprintf(stderr, "NRG: setup error goto line %d\n", __LINE__);
 				goto error;
 			}
 #else
 			ERR_PRINT(
 					"`--path` was specified on the command line, but this Godot binary was compiled without support for path overrides. Aborting.\n"
 					"To be able to use it, use the `disable_path_overrides=no` SCons option when compiling Godot.\n");
+			fprintf(stderr, "NRG: setup error goto line %d\n", __LINE__);
 			goto error;
 #endif // defined(OVERRIDE_PATH_ENABLED)
 		} else if (arg == "--quit") { // Auto quit at the end of the first main loop iteration
@@ -1762,6 +1892,7 @@ Error Main::setup(const char *execpath, int argc, char *argv[], bool p_second_ph
 				N = N->next();
 			} else {
 				OS::get_singleton()->print("Missing number of iterations, aborting.\n");
+				fprintf(stderr, "NRG: setup error goto line %d\n", __LINE__);
 				goto error;
 			}
 		} else if (arg.ends_with("project.godot")) {
@@ -1786,6 +1917,7 @@ Error Main::setup(const char *execpath, int argc, char *argv[], bool p_second_ph
 			ERR_PRINT(
 					"`project.godot` path was specified on the command line, but this Godot binary was compiled without support for path overrides. Aborting.\n"
 					"To be able to use it, use the `disable_path_overrides=no` SCons option when compiling Godot.\n");
+			fprintf(stderr, "NRG: setup error goto line %d\n", __LINE__);
 			goto error;
 #endif // defined(OVERRIDE_PATH_ENABLED)
 #ifdef DEBUG_ENABLED
@@ -1797,6 +1929,7 @@ Error Main::setup(const char *execpath, int argc, char *argv[], bool p_second_ph
 				N = N->next();
 			} else {
 				OS::get_singleton()->print("Missing list of breakpoints, aborting.\n");
+				fprintf(stderr, "NRG: setup error goto line %d\n", __LINE__);
 				goto error;
 			}
 #endif // DEBUG_ENABLED
@@ -1807,6 +1940,7 @@ Error Main::setup(const char *execpath, int argc, char *argv[], bool p_second_ph
 				N = N->next();
 			} else {
 				OS::get_singleton()->print("Missing maximum FPS argument, aborting.\n");
+				fprintf(stderr, "NRG: setup error goto line %d\n", __LINE__);
 				goto error;
 			}
 
@@ -1817,6 +1951,7 @@ Error Main::setup(const char *execpath, int argc, char *argv[], bool p_second_ph
 				N = N->next();
 			} else {
 				OS::get_singleton()->print("Missing frame delay argument, aborting.\n");
+				fprintf(stderr, "NRG: setup error goto line %d\n", __LINE__);
 				goto error;
 			}
 
@@ -1827,6 +1962,7 @@ Error Main::setup(const char *execpath, int argc, char *argv[], bool p_second_ph
 				N = N->next();
 			} else {
 				OS::get_singleton()->print("Missing time scale argument, aborting.\n");
+				fprintf(stderr, "NRG: setup error goto line %d\n", __LINE__);
 				goto error;
 			}
 		} else if (arg == "--main-pack") {
@@ -1845,21 +1981,25 @@ Error Main::setup(const char *execpath, int argc, char *argv[], bool p_second_ph
 						ERR_PRINT(
 								"--main-pack is attempting to load from outside of the executable, but this Godot binary was compiled without support for path overrides. Aborting.\n"
 								"To be able to use it, use the `disable_path_overrides=no` SCons option when compiling Godot.\n");
+						fprintf(stderr, "NRG: setup error goto line %d\n", __LINE__);
 						goto error;
 					}
 				} else {
 					ERR_PRINT("Invalid path to main pack file, aborting.\n");
+					fprintf(stderr, "NRG: setup error goto line %d\n", __LINE__);
 					goto error;
 				}
 #endif // defined(ANDROID_ENABLED) && !defined(OVERRIDE_PATH_ENABLED)
 			} else {
 				OS::get_singleton()->print("Missing path to main pack file, aborting.\n");
+				fprintf(stderr, "NRG: setup error goto line %d\n", __LINE__);
 				goto error;
 			}
 #else
 			ERR_PRINT(
 					"`--main-pack` was specified on the command line, but this Godot binary was compiled without support for path overrides. Aborting.\n"
 					"To be able to use it, use the `disable_path_overrides=no` SCons option when compiling Godot.\n");
+			fprintf(stderr, "NRG: setup error goto line %d\n", __LINE__);
 			goto error;
 #endif // defined(OVERRIDE_PATH_ENABLED) || defined(WEB_ENABLED) || defined(ANDROID_ENABLED)
 
@@ -1871,6 +2011,7 @@ Error Main::setup(const char *execpath, int argc, char *argv[], bool p_second_ph
 			ERR_PRINT(
 					arg + " was specified on the command line, but this Godot binary was compiled without debug. Aborting.\n"
 						  "To be able to use it, use the `target=template_debug` SCons option when compiling Godot.\n");
+			fprintf(stderr, "NRG: setup error goto line %d\n", __LINE__);
 			goto error;
 #endif
 #if defined(DEBUG_ENABLED)
@@ -1902,17 +2043,20 @@ Error Main::setup(const char *execpath, int argc, char *argv[], bool p_second_ph
 				if (!debug_uri.contains("://")) { // wrong address
 					OS::get_singleton()->print(
 							"Invalid debug host address, it should be of the form <protocol>://<host/IP>:<port>.\n");
+					fprintf(stderr, "NRG: setup error goto line %d\n", __LINE__);
 					goto error;
 				}
 				N = N->next();
 			} else {
 				OS::get_singleton()->print("Missing remote debug host address, aborting.\n");
+				fprintf(stderr, "NRG: setup error goto line %d\n", __LINE__);
 				goto error;
 			}
 #else
 			ERR_PRINT(
 					"`--remote-debug` was specified on the command line, but this Godot binary was compiled without debug. Aborting.\n"
 					"To be able to use it, use the `target=template_debug` SCons option when compiling Godot.\n");
+			fprintf(stderr, "NRG: setup error goto line %d\n", __LINE__);
 			goto error;
 #endif // DEBUG_ENABLED
 #ifdef TOOLS_ENABLED
@@ -1922,6 +2066,7 @@ Error Main::setup(const char *execpath, int argc, char *argv[], bool p_second_ph
 				N = N->next();
 			} else {
 				OS::get_singleton()->print("Missing editor PID argument, aborting.\n");
+				fprintf(stderr, "NRG: setup error goto line %d\n", __LINE__);
 				goto error;
 			}
 #endif // TOOLS_ENABLED
@@ -1933,6 +2078,7 @@ Error Main::setup(const char *execpath, int argc, char *argv[], bool p_second_ph
 				N = N->next();
 			} else {
 				OS::get_singleton()->print("Missing fixed-fps argument, aborting.\n");
+				fprintf(stderr, "NRG: setup error goto line %d\n", __LINE__);
 				goto error;
 			}
 		} else if (arg == "--write-movie") {
@@ -1945,6 +2091,7 @@ Error Main::setup(const char *execpath, int argc, char *argv[], bool p_second_ph
 				OS::get_singleton()->_writing_movie = true;
 			} else {
 				OS::get_singleton()->print("Missing write-movie argument, aborting.\n");
+				fprintf(stderr, "NRG: setup error goto line %d\n", __LINE__);
 				goto error;
 			}
 		} else if (arg == "--disable-vsync") {
@@ -1979,10 +2126,12 @@ Error Main::setup(const char *execpath, int argc, char *argv[], bool p_second_ph
 					XRServer::set_xr_mode(XRServer::XRMODE_ON);
 				} else {
 					OS::get_singleton()->print("Unknown --xr-mode argument \"%s\", aborting.\n", xr_mode.ascii().get_data());
+					fprintf(stderr, "NRG: setup error goto line %d\n", __LINE__);
 					goto error;
 				}
 			} else {
 				OS::get_singleton()->print("Missing --xr-mode argument, aborting.\n");
+				fprintf(stderr, "NRG: setup error goto line %d\n", __LINE__);
 				goto error;
 			}
 #endif // XR_DISABLED
@@ -1996,6 +2145,7 @@ Error Main::setup(const char *execpath, int argc, char *argv[], bool p_second_ph
 				N = N->next();
 			} else {
 				OS::get_singleton()->print("Missing <path> argument for --benchmark-file <path>.\n");
+				fprintf(stderr, "NRG: setup error goto line %d\n", __LINE__);
 				goto error;
 			}
 #if defined(TOOLS_ENABLED) && defined(MODULE_GDSCRIPT_ENABLED) && !defined(GDSCRIPT_NO_LSP)
@@ -2004,12 +2154,14 @@ Error Main::setup(const char *execpath, int argc, char *argv[], bool p_second_ph
 				int port_override = N->get().to_int();
 				if (port_override < 0 || port_override > 65535) {
 					OS::get_singleton()->print("<port> argument for --lsp-port <port> must be between 0 and 65535.\n");
+					fprintf(stderr, "NRG: setup error goto line %d\n", __LINE__);
 					goto error;
 				}
 				GDScriptLanguageServer::port_override = port_override;
 				N = N->next();
 			} else {
 				OS::get_singleton()->print("Missing <port> argument for --lsp-port <port>.\n");
+				fprintf(stderr, "NRG: setup error goto line %d\n", __LINE__);
 				goto error;
 			}
 #endif // TOOLS_ENABLED && MODULE_GDSCRIPT_ENABLED && !GDSCRIPT_NO_LSP
@@ -2019,12 +2171,14 @@ Error Main::setup(const char *execpath, int argc, char *argv[], bool p_second_ph
 				int port_override = N->get().to_int();
 				if (port_override < 0 || port_override > 65535) {
 					OS::get_singleton()->print("<port> argument for --dap-port <port> must be between 0 and 65535.\n");
+					fprintf(stderr, "NRG: setup error goto line %d\n", __LINE__);
 					goto error;
 				}
 				DebugAdapterServer::port_override = port_override;
 				N = N->next();
 			} else {
 				OS::get_singleton()->print("Missing <port> argument for --dap-port <port>.\n");
+				fprintf(stderr, "NRG: setup error goto line %d\n", __LINE__);
 				goto error;
 			}
 #endif // TOOLS_ENABLED
@@ -2033,6 +2187,7 @@ Error Main::setup(const char *execpath, int argc, char *argv[], bool p_second_ph
 				init_embed_parent_window_id = N->get().to_int();
 				if (init_embed_parent_window_id == 0) {
 					OS::get_singleton()->print("<window_id> argument for --wid <window_id> must be different then 0.\n");
+					fprintf(stderr, "NRG: setup error goto line %d\n", __LINE__);
 					goto error;
 				}
 
@@ -2042,6 +2197,7 @@ Error Main::setup(const char *execpath, int argc, char *argv[], bool p_second_ph
 				N = N->next();
 			} else {
 				OS::get_singleton()->print("Missing <window_id> argument for --wid <window_id>.\n");
+				fprintf(stderr, "NRG: setup error goto line %d\n", __LINE__);
 				goto error;
 			}
 
@@ -2058,6 +2214,7 @@ Error Main::setup(const char *execpath, int argc, char *argv[], bool p_second_ph
 	if (editor && project_manager) {
 		OS::get_singleton()->print(
 				"Error: Command line arguments implied opening both editor and project manager, which is not possible. Aborting.\n");
+		fprintf(stderr, "NRG: setup error goto line %d\n", __LINE__);
 		goto error;
 	}
 #endif
@@ -2065,6 +2222,7 @@ Error Main::setup(const char *execpath, int argc, char *argv[], bool p_second_ph
 #if defined(MACOS_ENABLED) && defined(TOOLS_ENABLED)
 	if (display_driver == EMBEDDED_DISPLAY_DRIVER && (debug_uri.is_empty() || editor_pid == 0 || init_embed_parent_window_id == 0)) {
 		OS::get_singleton()->print("Error: \"--embedded\" requires \"--remote-debug <uri>\", \"--wid <window_id>\", and \"--editor-pid <pid>\" arguments. Aborting.\n");
+		fprintf(stderr, "NRG: setup error goto line %d\n", __LINE__);
 		goto error;
 	}
 #endif
@@ -2084,6 +2242,7 @@ Error Main::setup(const char *execpath, int argc, char *argv[], bool p_second_ph
 
 		if (err) {
 			OS::get_singleton()->printerr("Could not connect to remotefs: %s:%i.\n", remotefs.utf8().get_data(), port);
+			fprintf(stderr, "NRG: setup error goto line %d\n", __LINE__);
 			goto error;
 		}
 	}
@@ -2117,6 +2276,7 @@ Error Main::setup(const char *execpath, int argc, char *argv[], bool p_second_ph
 
 		OS::get_singleton()->alert(error_msg);
 
+		fprintf(stderr, "NRG: setup error goto line %d\n", __LINE__);
 		goto error;
 #endif
 	}
@@ -2197,6 +2357,7 @@ Error Main::setup(const char *execpath, int argc, char *argv[], bool p_second_ph
 		} else {
 			exit_err = ERR_UNAVAILABLE;
 		}
+		fprintf(stderr, "NRG: setup error goto line %d\n", __LINE__);
 		goto error;
 	} else if (test_rd_creation) {
 		// Test OpenGL context and Rendering Device simultaneous creation and exit.
@@ -2207,6 +2368,7 @@ Error Main::setup(const char *execpath, int argc, char *argv[], bool p_second_ph
 		} else {
 			exit_err = ERR_UNAVAILABLE;
 		}
+		fprintf(stderr, "NRG: setup error goto line %d\n", __LINE__);
 		goto error;
 	}
 #endif
@@ -2233,6 +2395,7 @@ Error Main::setup(const char *execpath, int argc, char *argv[], bool p_second_ph
 	if (recovery_mode) {
 		if (project_manager || !editor) {
 			OS::get_singleton()->print("Error: Recovery mode can only be used in the editor. Aborting.\n");
+			fprintf(stderr, "NRG: setup error goto line %d\n", __LINE__);
 			goto error;
 		}
 
@@ -2301,6 +2464,7 @@ Error Main::setup(const char *execpath, int argc, char *argv[], bool p_second_ph
 #if MACOS_ENABLED
 	if (display_driver == EMBEDDED_DISPLAY_DRIVER && !EngineDebugger::get_singleton()) {
 		OS::get_singleton()->print("Error: Connection to debug server failed. Aborting.\n");
+		fprintf(stderr, "NRG: setup error goto line %d\n", __LINE__);
 		goto error;
 	}
 #endif
@@ -2349,6 +2513,7 @@ Error Main::setup(const char *execpath, int argc, char *argv[], bool p_second_ph
 			const String error_msg = "Error: Can't run project: no main scene defined in the project.\n";
 			OS::get_singleton()->print("%s", error_msg.utf8().get_data());
 			OS::get_singleton()->alert(error_msg);
+			fprintf(stderr, "NRG: setup error goto line %d\n", __LINE__);
 			goto error;
 #ifdef TOOLS_ENABLED
 		}
@@ -2541,6 +2706,7 @@ Error Main::setup(const char *execpath, int argc, char *argv[], bool p_second_ph
 			}
 
 			OS::get_singleton()->print(".\n");
+			fprintf(stderr, "NRG: setup error goto line %d\n", __LINE__);
 			goto error;
 		}
 	}
@@ -2592,6 +2758,7 @@ Error Main::setup(const char *execpath, int argc, char *argv[], bool p_second_ph
 
 			OS::get_singleton()->print(".\n");
 
+			fprintf(stderr, "NRG: setup error goto line %d\n", __LINE__);
 			goto error;
 		}
 
@@ -2635,6 +2802,7 @@ Error Main::setup(const char *execpath, int argc, char *argv[], bool p_second_ph
 		}
 		if (available_drivers.is_empty()) {
 			OS::get_singleton()->print("Unknown renderer name '%s', aborting.\n", rendering_method.utf8().get_data());
+			fprintf(stderr, "NRG: setup error goto line %d\n", __LINE__);
 			goto error;
 		}
 
@@ -2654,6 +2822,7 @@ Error Main::setup(const char *execpath, int argc, char *argv[], bool p_second_ph
 
 			OS::get_singleton()->print(".\n");
 
+			fprintf(stderr, "NRG: setup error goto line %d\n", __LINE__);
 			goto error;
 		}
 	}
@@ -3041,6 +3210,7 @@ Error Main::setup(const char *execpath, int argc, char *argv[], bool p_second_ph
 	if (p_second_phase) {
 		exit_err = setup2();
 		if (exit_err != OK) {
+			fprintf(stderr, "NRG: setup error goto line %d\n", __LINE__);
 			goto error;
 		}
 	}
@@ -3048,7 +3218,7 @@ Error Main::setup(const char *execpath, int argc, char *argv[], bool p_second_ph
 	return OK;
 
 error:
-	fprintf(stderr, "NRG: Main::setup error path\n");
+	fprintf(stderr, "NRG: Main::setup error path exit_err=%d editor=%d project_manager=%d\n", (int)exit_err, (int)editor, (int)project_manager);
 
 	text_driver = "";
 	display_driver = "";
@@ -3130,6 +3300,7 @@ Error _parse_resource_dummy(void *p_data, VariantParser::Stream *p_stream, Ref<R
 }
 
 Error Main::setup2(bool p_show_boot_logo) {
+	fprintf(stderr, "NRG: Main::setup2 start editor=%d project_manager=%d\n", (int)editor, (int)project_manager);
 	GodotProfileZone("setup2");
 	OS::get_singleton()->benchmark_begin_measure("Startup", "Main::Setup2");
 
@@ -3149,7 +3320,10 @@ Error Main::setup2(bool p_show_boot_logo) {
 
 		// Editor setting class is not available, load config directly.
 		if (!init_use_custom_screen && (editor || project_manager) && EditorPaths::get_singleton()->are_paths_valid()) {
-			ERR_FAIL_COND_V(!DirAccess::dir_exists_absolute(EditorPaths::get_singleton()->get_config_dir()), FAILED);
+			if (!DirAccess::dir_exists_absolute(EditorPaths::get_singleton()->get_config_dir())) {
+				fprintf(stderr, "NRG: setup2 error: EditorPaths config dir missing\n");
+				return FAILED;
+			}
 
 			String config_file_path = EditorSettings::get_existing_settings_path();
 			if (FileAccess::exists(config_file_path)) {
@@ -3460,6 +3634,7 @@ Error Main::setup2(bool p_show_boot_logo) {
 			PhysicsServer2DManager::finalize_server_manager();
 #endif // PHYSICS_2D_DISABLED
 
+			fprintf(stderr, "NRG: setup2 error: DisplayServer create failed err=%d\n", (int)err);
 			return err;
 		}
 
@@ -3951,6 +4126,7 @@ Error Main::setup2(bool p_show_boot_logo) {
 
 	OS::get_singleton()->benchmark_end_measure("Startup", "Finalize Setup");
 
+	fprintf(stderr, "NRG: Main::setup2 ok\n");
 	_start_success = true;
 
 	ClassDB::set_current_api(ClassDB::API_NONE); //no more APIs are registered at this point
@@ -5451,6 +5627,8 @@ void Main::cleanup(bool p_force) {
 	OS::get_singleton()->benchmark_dump();
 
 	OS::get_singleton()->finalize_core();
+
+	_start_success = false; // NRG relaunch: allow a fresh setup() after cleanup.
 
 	Thread::release_main_thread();
 }

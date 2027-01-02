@@ -201,11 +201,13 @@ void OS_AppleEmbedded::deinitialize_modules() {
 #ifdef SDL_ENABLED
 	if (joypad_sdl) {
 		memdelete(joypad_sdl);
+		joypad_sdl = nullptr; // NRG relaunch: avoid stale pointer.
 	}
 #endif
 
 	if (apple_embedded) {
 		memdelete(apple_embedded);
+		apple_embedded = nullptr; // NRG relaunch: avoid stale pointer.
 	}
 }
 

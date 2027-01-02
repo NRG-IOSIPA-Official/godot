@@ -368,6 +368,9 @@ static const float earth_gravity = 9.80665;
 }
 
 - (void)touchesBegan:(NSSet *)touches withEvent:(UIEvent *)event {
+	if (!DisplayServerAppleEmbedded::get_singleton()) {
+		return; // NRG relaunch: no display server during teardown/setup.
+	}
 	for (UITouch *touch in touches) {
 		int tid = [self getTouchIDForTouch:touch];
 		ERR_FAIL_COND(tid == -1);
@@ -380,6 +383,9 @@ static const float earth_gravity = 9.80665;
 }
 
 - (void)touchesMoved:(NSSet *)touches withEvent:(UIEvent *)event {
+	if (!DisplayServerAppleEmbedded::get_singleton()) {
+		return; // NRG relaunch: no display server during teardown/setup.
+	}
 	for (UITouch *touch in touches) {
 		int tid = [self getTouchIDForTouch:touch];
 		ERR_FAIL_COND(tid == -1);
@@ -403,6 +409,10 @@ static const float earth_gravity = 9.80665;
 }
 
 - (void)touchesEnded:(NSSet *)touches withEvent:(UIEvent *)event {
+	if (!DisplayServerAppleEmbedded::get_singleton()) {
+		[self clearTouches];
+		return; // NRG relaunch: no display server during teardown/setup.
+	}
 	for (UITouch *touch in touches) {
 		int tid = [self getTouchIDForTouch:touch];
 		ERR_FAIL_COND(tid == -1);
@@ -413,6 +423,10 @@ static const float earth_gravity = 9.80665;
 }
 
 - (void)touchesCancelled:(NSSet *)touches withEvent:(UIEvent *)event {
+	if (!DisplayServerAppleEmbedded::get_singleton()) {
+		[self clearTouches];
+		return; // NRG relaunch: no display server during teardown/setup.
+	}
 	for (UITouch *touch in touches) {
 		int tid = [self getTouchIDForTouch:touch];
 		ERR_FAIL_COND(tid == -1);
@@ -426,6 +440,9 @@ static const float earth_gravity = 9.80665;
 - (void)handleMotion {
 	if (!self.motionManager) {
 		return;
+	}
+	if (!DisplayServerAppleEmbedded::get_singleton()) {
+		return; // NRG relaunch: view keeps drawing while singletons are gone.
 	}
 
 	// Just using polling approach for now, we can set this up so it sends
