@@ -274,6 +274,7 @@ struct NRGHomeView: UIViewControllerRepresentable {
 
 @main
 struct SwiftUIApp: App {
+	@UIApplicationDelegateAdaptor(GDTApplicationDelegate.self) var appDelegate
 	var body: some Scene {
 		WindowGroup {
 			GodotSwiftUIViewController()
